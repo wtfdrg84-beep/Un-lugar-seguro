@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0f1220" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Lugar Seguro" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Un Lugar Seguro - Prototipo Interactivo v22</title>
+<style>
+:root {
+  --bg: #0f1220;
+  --surface: #181c30;
+  --surface-2: #222742;
+  --card: #1d2238;
+  --text: #f3f5fc;
+  --muted: #9aa3be;
+  --primary: #7c6cf9;
+  --primary-2: #ff6b9d;
+  --urgent: #ff4d6d;
+  --accent: #2ee59d;
+  --amber: #f7b731;
+  --border: rgba(255,255,255,0.09);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #1f2442 0%, #090b14 100%);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+.app {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+  padding-top: 44px;
+}
+.urgent-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  z-index: 45;
+  background: rgba(28, 12, 22, 0.98);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,77,109,0.55);
+  border-radius: 0 0 16px 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.urgent-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ff99ac;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.urgent-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pulse {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--urgent);
+  box-shadow: 0 0 0 0 rgba(255,77,109,0.7);
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,77,109,0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(255,77,109,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,77,109,0); }
+}
+.urgent-actions { display: flex; gap: 5px; flex-shrink: 0; }
+.urgent-pill {
+  background: var(--urgent); color: #fff; font-size: 0.66rem; font-weight: 700;
+  padding: 5px 9px; border-radius: 999px; border: none; cursor: pointer; text-decoration: none;
+}
+.urgent-pill.ghost { background: rgba(255,255,255,0.12); color: #ffd4dc; }
+header {
+  padding: 13px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header h1 {
+  margin: 0; font-size: 1.18rem; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff, #b8c0ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+header p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); }
+.header-action {
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); width: 36px; height: 36px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 1rem; flex-shrink: 0;
+}
+main {
+  flex: 1; padding: 4px 14px 140px; overflow-y: auto;
+  animation: fadeSlide 0.2s ease;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stories { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+.stories::-webkit-scrollbar { display: none; }
+.story { flex: 0 0 auto; width: 66px; text-align: center; cursor: pointer; }
+.story-ring {
+  width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 50%; padding: 2.5px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+}
+.story-inner {
+  width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center; font-size: 1.35rem; border: 2px solid var(--bg);
+}
+.story span { font-size: 0.66rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  padding: 7px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.chip.active {
+  background: linear-gradient(135deg, var(--primary), #5a8dee); color: #fff; border-color: transparent;
+  box-shadow: 0 4px 14px rgba(124,108,249,0.4);
+}
+.post {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  overflow: hidden; margin-bottom: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.post-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+.author { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.author-name { font-size: 0.85rem; font-weight: 700; }
+.author-sub { font-size: 0.71rem; color: var(--muted); }
+.post-media {
+  height: 138px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 14px;
+}
+.post-media .emoji { font-size: 2.5rem; margin-bottom: 6px; }
+.post-media .label {
+  font-size: 0.7rem; background: rgba(0,0,0,0.45); backdrop-filter: blur(6px);
+  padding: 4px 10px; border-radius: 999px; font-weight: 600;
+}
+.post-body { padding: 11px 14px; }
+.post-body h3 { margin: 0 0 4px; font-size: 0.94rem; }
+.post-body p { margin: 0; font-size: 0.81rem; color: var(--muted); line-height: 1.4; }
+.post-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px 12px; border-top: 1px solid var(--border);
+}
+.act-group { display: flex; gap: 12px; }
+.act-btn {
+  background: transparent; border: none; color: var(--muted); font-size: 0.8rem;
+  display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 4px 0;
+}
+.act-btn.liked { color: var(--primary-2); font-weight: 700; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 14px; margin-bottom: 11px;
+}
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card h3 { margin: 0 0 4px; font-size: 0.96rem; }
+.meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 7px; line-height: 1.4; }
+.price-pill {
+  background: rgba(124,108,249,0.18); color: #c5beff; font-weight: 700;
+  padding: 4px 10px; border-radius: 10px; font-size: 0.82rem; white-space: nowrap;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.tag { font-size: 0.69rem; background: var(--surface-2); color: #cbd2ea; padding: 4px 8px; border-radius: 8px; }
+.tag.accent { background: rgba(46,229,157,0.15); color: var(--accent); }
+.tag.warn { background: rgba(247,183,49,0.16); color: var(--amber); }
+.tag.kids { background: rgba(124,108,249,0.22); color: #d5d0ff; }
+.tag.adults { background: rgba(255, 107, 157,0.18); color: #ffb3cd; }
+.tag.ref { font-family: monospace; background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); }
+.gallery-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.gallery-strip::-webkit-scrollbar { display: none; }
+.photo-tile {
+  flex: 0 0 148px; height: 96px; border-radius: 14px; padding: 10px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid var(--border);
+}
+.photo-tile .p-ico { font-size: 1.5rem; }
+.photo-tile .p-cap {
+  font-size: 0.69rem; font-weight: 700; background: rgba(0,0,0,0.45);
+  padding: 3px 7px; border-radius: 8px; display: inline-block;
+}
+.btn {
+  width: 100%; border: none; background: linear-gradient(135deg, var(--primary), #5a8dee);
+  color: #fff; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+  cursor: pointer; font-size: 0.84rem; display: block; text-align: center; text-decoration: none;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { background: #363c5a; color: #8089a6; cursor: not-allowed; }
+.btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.btn-urgent { background: var(--urgent); }
+.btn-accent { background: linear-gradient(135deg, var(--accent), #1ea874); color: #08120e; }
+.btn-row { display: flex; gap: 8px; margin-top: 8px; }
+.btn-row .btn { flex: 1; padding: 9px; font-size: 0.8rem; }
+.menu-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; margin-bottom: 9px; cursor: pointer;
+}
+.menu-row:active { background: var(--surface-2); }
+.menu-row-left { display: flex; align-items: center; gap: 12px; }
+.menu-ico {
+  width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+}
+.menu-title { font-weight: 700; font-size: 0.89rem; }
+.menu-sub { font-size: 0.73rem; color: var(--muted); }
+.section-label {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin: 12px 4px 8px; font-weight: 700;
+}
+.breadcrumb {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--text); padding: 6px 12px;
+  border-radius: 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+}
+.breath-box {
+  background: linear-gradient(135deg, rgba(46,229,157,0.14), rgba(124,108,249,0.16));
+  border: 1px solid rgba(46,229,157,0.35); border-radius: 16px; padding: 14px;
+  text-align: center; margin: 10px 0;
+}
+.breath-phase { font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+.breath-count { font-size: 2rem; font-weight: 800; }
+.ai-badge {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 0.67rem; font-weight: 700;
+  background: rgba(46,229,157,0.15); color: var(--accent); padding: 3px 8px; border-radius: 999px;
+}
+.lock-banner {
+  background: rgba(247,183,49,0.13); border: 1px solid rgba(247,183,49,0.4);
+  border-radius: 16px; padding: 13px; margin-bottom: 10px;
+}
+/* MENÚ ROTATIVO EN ARCO */
+.arc-dock { position: fixed; bottom: 0; width: 100%; max-width: 440px; z-index: 35; pointer-events: none; }
+.arc-shell {
+  pointer-events: auto; background: rgba(18, 22, 38, 0.94); backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255,255,255,0.14); border-radius: 40px 40px 0 0;
+  padding: 9px 8px 14px; box-shadow: 0 -10px 35px rgba(0,0,0,0.45);
+}
+.arc-hint { text-align: center; font-size: 0.65rem; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.04em; }
+.arc-carousel {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto;
+  scroll-snap-type: x mandatory; padding: 6px 14px 4px; scrollbar-width: none;
+}
+.arc-carousel::-webkit-scrollbar { display: none; }
+.arc-item {
+  flex: 0 0 auto; scroll-snap-align: center; width: 66px; background: transparent;
+  border: none; color: var(--muted); display: flex; flex-direction: column;
+  align-items: center; gap: 4px; cursor: pointer; padding: 4px 0; transition: transform 0.2s, color 0.2s;
+}
+.arc-circle {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2);
+  border: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: center; font-size: 1.22rem; transition: all 0.2s;
+}
+.arc-item span { font-size: 0.65rem; font-weight: 600; white-space: nowrap; }
+.arc-item.active { color: #fff; transform: translateY(-6px) scale(1.06); }
+.arc-item.active .arc-circle {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  border-color: transparent; box-shadow: 0 6px 20px rgba(124,108,249,0.55);
+}
+.arc-item.live .arc-circle { border-color: rgba(255,77,109,0.65); }
+/* Modales */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(5, 7, 15, 0.74); backdrop-filter: blur(6px);
+  display: none; align-items: flex-end; justify-content: center; z-index: 60;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 26px 26px 0 0; padding: 18px; max-height: 88vh; overflow-y: auto;
+}
+.modal-close {
+  float: right; border: none; background: var(--surface-2); color: var(--text);
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 700;
+}
+.summary-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; margin: 12px 0; font-size: 0.83rem; line-height: 1.45;
+}
+.summary-box ul { margin: 6px 0 0 18px; padding: 0; color: #cbd2ea; }
+.summary-box li { margin-bottom: 4px; }
+.row { display: flex; justify-content: space-between; margin: 4px 0; gap: 8px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 0.86rem;
+}
+.concept-box {
+  background: #121629; border: 1px dashed rgba(124,108,249,0.55); border-radius: 12px;
+  padding: 10px 12px; font-family: monospace; font-size: 0.86rem; color: #d5d0ff;
+  margin: 8px 0; word-break: break-word;
+}
+.chat-bubble {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; font-size: 0.82rem; line-height: 1.38;
+}
+.chat-bubble.me { background: rgba(124,108,249,0.22); border-color: rgba(124,108,249,0.45); margin-left: 28px; }
+.chat-bubble.ai { background: rgba(46,229,157,0.12); border-color: rgba(46,229,157,0.35); }
+.chat-author { font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; font-weight: 700; }
+.monitor-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 14px; padding: 11px 12px; margin: 10px 0; cursor: pointer;
+}
+.monitor-card:active { background: var(--surface-2); }
+.monitor-avatar {
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+}
+.monitor-info { flex: 1; min-width: 0; }
+.monitor-name { font-weight: 700; font-size: 0.9rem; }
+.monitor-role { font-size: 0.74rem; color: var(--accent); font-weight: 600; }
+.monitor-meta { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.profile-pic {
+  width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary), #5a8dee);
+  display: flex; align-items: center; justify-content: center; font-size: 2rem;
+}
+.cap-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; margin: 10px 0;
+}
+.cap-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
+.cap-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.cap-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--primary)); transition: width 0.25s ease; }
+.cap-fill.warn { background: linear-gradient(90deg, var(--amber), var(--urgent)); }
+.cap-fill.full { background: var(--urgent); }
+.tag.full { background: rgba(255,77,109,0.22); color: #ff99ac; }
+.success { text-align: center; padding: 16px 8px; }
+.check {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(46,229,157,0.16);
+  color: var(--accent); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; margin-bottom: 10px;
+}
+.lib-search {
+  width: 100%; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 0.85rem; margin-bottom: 10px;
+}
+.lib-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.lib-tabs::-webkit-scrollbar { display: none; }
+.lib-tab {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  padding: 7px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+  white-space: nowrap; cursor: pointer;
+}
+.lib-tab.active {
+  background: linear-gradient(135deg, var(--accent), #1ea874);
+  color: #08120e; border-color: transparent;
+}
+.lib-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 13px 14px; margin-bottom: 10px;
+  cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.lib-card:active { transform: scale(0.99); }
+.lib-card:hover { border-color: rgba(124,108,249,0.45); }
+.lib-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.71rem; color: var(--muted); }
+.bookmark-btn {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 5px 9px; font-size: 0.75rem; cursor: pointer;
+}
+.bookmark-btn.saved { background: rgba(247,183,49,0.18); border-color: rgba(247,183,49,0.5); color: #ffe08a; }
+.enc-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.enc-pill {
+  font-size: 0.7rem; background: var(--surface-2); border: 1px solid var(--border);
+  color: #c5beff; padding: 4px 9px; border-radius: 999px;
+}
+.enc-block {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 13px; margin: 10px 0; font-size: 0.84rem; line-height: 1.56; color: #dce2f5;
+}
+.enc-block h4 {
+  margin: 0 0 7px; font-size: 0.88rem; color: var(--accent);
+  border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 5px;
+}
+.enc-block p { margin: 0 0 8px; }
+.enc-block p:last-child { margin-bottom: 0; }
+.enc-block ul { margin: 4px 0 0 18px; padding: 0; }
+.enc-block li { margin-bottom: 5px; }
+.salud-sticky-bar {
+  position: fixed;
+  top: 43px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  z-index: 44;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 0 0 18px 18px;
+  background: rgba(16, 20, 38, 0.98);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(124, 108, 249, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.salud-sticky-bar.active { display: flex; }
+.app.salud-mode { padding-top: 90px; }
+.salud-sticky-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 6px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.salud-sticky-btn.chat { background: linear-gradient(135deg, var(--primary), #5a8dee); border-color: transparent; color: #fff; }
+.salud-sticky-btn.call { background: var(--urgent); border-color: transparent; color: #fff; }
+.salud-sticky-btn.legal { background: rgba(46, 229, 157, 0.16); border-color: rgba(46, 229, 157, 0.4); color: var(--accent); }
+.neuro-hub {
+  background: linear-gradient(135deg, rgba(124,108,249,0.16), rgba(46,229,157,0.08));
+  border: 1px solid rgba(124,108,249,0.42);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.neuro-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+.neuro-tile {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.neuro-tile:hover { border-color: rgba(124,108,249,0.55); }
+.neuro-tile:active { transform: scale(0.99); }
+.neuro-tile h4 { margin: 0 0 3px; font-size: 0.88rem; color: #fff; }
+.neuro-tile p { margin: 0; font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+video.live-preview {
+  width: 100%;
+  max-height: 260px;
+  background: #090b14;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  object-fit: cover;
+  display: block;
+  margin: 8px 0;
+}
+
+.upload-preview {
+  width: 100%;
+  max-height: 220px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  object-fit: cover;
+  display: none;
+  margin: 8px 0;
+}
+.upload-preview.active { display: block; }
+
+</style>
+
+<style id="pwa-responsive-overrides">
+  @media (min-width: 768px) {
+    body { justify-content: center; align-items: stretch; }
+    .app { max-width: 960px; width: 100%; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .urgent-bar, .salud-sticky-bar, .arc-dock, .modal { max-width: 960px; }
+    main { padding-left: 24px; padding-right: 24px; }
+  }
+  html, body { overscroll-behavior-y: contain; }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="urgent-bar">
+    <div class="urgent-left" onclick="openUrgent()">
+      <div class="pulse"></div>
+      <span>Ayuda Urgente · Sin llamar si no puedes</span>
+    </div>
+    <div class="urgent-actions">
+      <button class="urgent-pill ghost" onclick="openUrgentChat()">Chat 24h</button>
+      <button class="urgent-pill" onclick="openUrgent()">ABRIR</button>
+    </div>
+  </div>
+
+  <div class="salud-sticky-bar" id="saludStickyBar" aria-label="Acceso rápido fijo en Salud">
+    <button class="salud-sticky-btn chat" onclick="openUrgentChat()">Chat 24h</button>
+    <a href="tel:024" class="salud-sticky-btn call">024</a>
+    <a href="tel:112" class="salud-sticky-btn call">112</a>
+    <button class="salud-sticky-btn legal" onclick="openReportForm()">Aviso</button>
+    <button class="salud-sticky-btn" onclick="openUrgent()">Más</button>
+  </div>
+
+  <header>
+    <div>
+      <h1 id="pageTitle">Lo que hemos hecho</h1>
+      <p id="pageSub">Un lugar seguro · Del móvil al mundo real</p>
+    </div>
+    <button class="header-action" onclick="switchSection('buscar')" title="Buscar">🔍</button>
+  </header>
+
+  <main id="content"></main>
+
+  <div class="arc-dock">
+    <div class="arc-shell">
+      <div class="arc-hint">Desliza para girar el menú</div>
+      <div class="arc-carousel" id="arcMenu"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ayuda Urgente -->
+<div class="modal-backdrop" id="urgentModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('urgentModal')">×</button>
+    <h2 style="margin:0 0 6px;">Ayuda Urgente</h2>
+    <p style="font-size:0.8em;color:var(--muted); margin:0 0 12px;">
+      Si no te atreves a llamar, usa el chat de apoyo inmediato o consulta las vías sin llamada.
+      Si puedes llamar, las líneas 24h son gratuitas.
+    </p>
+    <div class="card">
+      <h3>Sin llamar · Chat / Acompañamiento</h3>
+      <div class="meta">Habla por escrito con el agente de apoyo 24h o abre el menú de Salud Mental.</div>
+      <div class="btn-row">
+        <button class="btn" onclick="closeModal('urgentModal'); openUrgentChat();">Abrir chat sin llamar</button>
+        <button class="btn btn-ghost" onclick="closeModal('urgentModal'); openSaludMenu('mental');">Salud Mental</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Emergencias Generales (112)</h3>
+      <div class="meta">Policía, ambulancia, bomberos · Emergencia inmediata</div>
+      <a href="tel:112" class="btn btn-urgent">Llamar al 112</a>
+    </div>
+    <div class="card">
+      <h3>Conducta Suicida e Ideación (024)</h3>
+      <div class="meta">Gratuita, confidencial y disponible 24 horas</div>
+      <a href="tel:024" class="btn">Llamar al 024</a>
+    </div>
+    <div class="card">
+      <h3>Violencia de Género (016)</h3>
+      <div class="meta">No deja rastro en la factura telefónica</div>
+      <a href="tel:016" class="btn btn-ghost">Llamar al 016</a>
+    </div>
+  </div>
+</div>
+
+<!-- Modal genérico -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" id="detailContent"></div>
+</div>
+
+<!-- Modal Pago / Reserva -->
+<div class="modal-backdrop" id="payModal">
+  <div class="modal" id="payContent"></div>
+</div>
+
+<script>
+const BIZUM_PHONE = "+34616279003";
+
+// Generador de referencias automáticas (TAL- / SAL- / ACT-)
+const refCounters = { TAL: 0, SAL: 0, ACT: 0 };
+function generarReferencia(tipo) {
+  const prefijo = (tipo === "SAL" || tipo === "ACT") ? tipo : "TAL";
+  refCounters[prefijo] = (refCounters[prefijo] || 0) + 1;
+  const now = new Date();
+  const aa = String(now.getFullYear()).slice(-2);
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const nnn = String(refCounters[prefijo]).padStart(3, "0");
+  return `${prefijo}-${aa}${mm}-${nnn}`;
+}
+
+const menuItems = [
+  { id: "novedades", label: "Novedades", ico: "✨" },
+  { id: "refugios", label: "Refugios", ico: "🏡" },
+  { id: "salud", label: "Salud", ico: "💚" },
+  { id: "actividades", label: "Actividades", ico: "🎭" },
+  { id: "chat", label: "¿Hablamos?", ico: "💬" },
+  { id: "propuesta", label: "Propuesta", ico: "💡" },
+  { id: "subir", label: "Subir", ico: "➕" },
+  { id: "directos", label: "Directos", ico: "🔴", live: true },
+  { id: "streaming", label: "Streaming", ico: "🎬" },
+  { id: "buscar", label: "Buscar", ico: "🔍" },
+  { id: "perfil", label: "Perfil", ico: "👤" }
+];
+
+let feedPosts = [
+  {
+    id: 101, autor: "Grupo K-pop Norte", sub: "Hace 2 h · Baile K-pop",
+    avatar: "🎵", emoji: "🕺", grad: "linear-gradient(135deg, #4b2b7f, #c84b8f)",
+    tag: "Vídeo · 18 asistentes", titulo: "Ensayo de coreografía en grupo",
+    texto: "Empezamos 6 personas sin conocernos y acabamos montando el cierre entero. ¡El viernes repetimos!",
+    likes: 42, liked: false, actividadId: 21
+  },
+  {
+    id: 102, autor: "Club Dados & Café", sub: "Ayer · Juegos de Mesa",
+    avatar: "🎲", emoji: "☕", grad: "linear-gradient(135deg, #1b4d5c, #2f8f83)",
+    tag: "Foto · 16 asistentes", titulo: "Tarde de cooperativos y risas",
+    texto: "Cuatro mesas completas donde nadie miró el móvil en dos horas.",
+    likes: 31, liked: false, actividadId: 11
+  },
+  {
+    id: 103, autor: "Taller Banda Cero", sub: "Hace 3 días · Música / Bandas",
+    avatar: "🎸", emoji: "🎤", grad: "linear-gradient(135deg, #2d3268, #5b6cf9)",
+    tag: "Audio + fotos · 2 bandas", titulo: "Primer acorde de nuestras 2 bandas",
+    texto: "Cada persona trajo su instrumento o su voz. Ya tenemos el primer tema en marcha.",
+    likes: 58, liked: false, actividadId: 82
+  },
+  {
+    id: 104, autor: "Ruta Sur", sub: "El domingo · Senderismo",
+    avatar: "🥾", emoji: "⛰️", grad: "linear-gradient(135deg, #204e32, #4d9a5b)",
+    tag: "Galería · 14 asistentes", titulo: "Cima y charla al aire libre",
+    texto: "Ruta guiada con botiquín y seguro. Volvimos con amigos nuevos y las pilas cargadas.",
+    likes: 64, liked: false, actividadId: 62
+  }
+];
+
+const talleresBase = [
+  {
+    baseId: 1, tipo: "TAL", titulo: "Taller de Juegos de Mesa", categoria: "Interior", dificultad: "Fácil",
+    plazasTotal: 20, precio: 8,
+    diasMenores: "Sábados 16:30", diasAdultos: "Sábados 19:00",
+    libresMenores: 7, libresAdultos: 9,
+    organizacion: "Grupos de 4 a 6 personas por mesa con dinamizador",
+    descripcion: "Sesión pensada para romper el hielo sin presión. Juegos cooperativos y de turnos claros para conocer gente en persona.",
+    materiales: ["Ludoteca cooperativa y de socialización rápida", "Mesas y sillas", "Tapetes de juego", "Dinamizador"],
+    fotos: [
+      { ico: "🎲", cap: "Mesas cooperativas", bg: "linear-gradient(135deg, #1b4d5c,#2f8f83)" },
+      { ico: "📵", cap: "Rincón sin móvil", bg: "linear-gradient(135deg, #3a2d5c,#6c5ce7)" },
+      { ico: "🤝", cap: "Turnos guiados", bg: "linear-gradient(135deg,#2d4a3e,#52b788)" }
+    ]
+  },
+  {
+    baseId: 2, tipo: "TAL", titulo: "Taller Baile K-pop", categoria: "Interior", dificultad: "Media",
+    plazasTotal: 24, precio: 15,
+    diasMenores: "Viernes 17:30", diasAdultos: "Viernes 19:30",
+    libresMenores: 6, libresAdultos: 8,
+    organizacion: "4 grupos de 6 personas · mini competiciones",
+    descripcion: "Coreografías divididas por ritmo con calentamiento previo, espejos y grabación opcional solo con permiso.",
+    materiales: ["Equipo de música principal (ref. 300 €)", "Equipo adicional (ref. 300 €)", "Monitor coreógrafo"],
+    fotos: [
+      { ico: "🕺", cap: "Bloques por nivel", bg: "linear-gradient(135deg,#4b2b7f,#c84b8f)" },
+      { ico: "🎶", cap: "Ensayo grupal", bg: "linear-gradient(135deg, #2d3268,#7c6cf9)" }
+    ]
+  },
+  {
+    baseId: 3, tipo: "TAL", titulo: "Taller Costura K-pop", categoria: "Interior", dificultad: "Media",
+    plazasTotal: 24, precio: 22,
+    diasMenores: "Sábados 10:30", diasAdultos: "Sábados 12:30",
+    libresMenores: 11, libresAdultos: 9,
+    organizacion: "4 grupos de 6 a 9 personas",
+    descripcion: "Confección y customización de vestuario, remaches, cremalleras y ajustes básicos.",
+    materiales: ["Telas, agujas, remaches y cremalleras", "Máquinas de coser y tijeras de costura", "Chaquetas, camisetas y calzado base", "Alquiler local (ref. 30 €/h)"],
+    fotos: [
+      { ico: "🧵", cap: "Máquinas y patrones", bg: "linear-gradient(135deg, #5c2d4b,#9e4b73)" },
+      { ico: "✨", cap: "Vestuario final", bg: "linear-gradient(135deg, #2d3a5c,#5b6cf9)" }
+    ]
+  },
+  {
+    baseId: 4, tipo: "TAL", titulo: "Maquillaje y Caracterización", categoria: "Interior", dificultad: "Fácil / Media",
+    plazasTotal: 16, precio: 14,
+    diasMenores: "Viernes 17:00", diasAdultos: "Viernes 19:00",
+    libresMenores: 8, libresAdultos: 6,
+    organizacion: "Grupos de 2 personas (parejas)",
+    descripcion: "Técnicas de luz, color y efectos sencillos para teatro y eventos.",
+    materiales: ["Espejos de mesa con luz", "Pincelería individual o desechable por higiene", "Paletas hipoalergénicas, desmaquillante y toallitas", "Látex y prótesis básicas para teatro"],
+    fotos: [{ ico: "💄", cap: "Espejos con luz", bg: "linear-gradient(135deg,#5c2d5c,#c84b8f)" }]
+  },
+  {
+    baseId: 5, tipo: "TAL", titulo: "Taller de Dibujo", categoria: "Interior", dificultad: "Fácil",
+    plazasTotal: 18, precio: 10,
+    diasMenores: "Jueves 17:30", diasAdultos: "Jueves 19:30",
+    libresMenores: 10, libresAdultos: 9,
+    organizacion: "Grupo abierto con acompañamiento",
+    descripcion: "Espacio tranquilo para ilustrar, soltar mano y bajar revoluciones.",
+    materiales: ["Bloc o papel de gramaje medio", "Lápices de grafito (HB, 2B, 4B)", "Gomas maleables y sacapuntas", "Marcadores, acuarelas y caballetes de sobremesa"],
+    fotos: [{ ico: "🎨", cap: "Bocetos y acuarela", bg: "linear-gradient(135deg, #284b63,#4ea8de)" }]
+  },
+  {
+    baseId: 6, tipo: "SAL", titulo: "Senderismo en Grupo", categoria: "Exterior", dificultad: "Media",
+    plazasTotal: 18, precio: 12,
+    diasMenores: "Sábados 09:30", diasAdultos: "Domingos 09:00",
+    libresMenores: 8, libresAdultos: 4,
+    organizacion: "Excursión guiada al aire libre",
+    descripcion: "Ruta circular con ritmo adaptativo, botiquín y seguro de accidentes.",
+    materiales: ["Botiquín de primeros auxilios", "Walkie-talkies o GPS de ruta", "Chalecos reflectantes", "Guía/monitor titulado", "Seguro de accidentes y RC por participante"],
+    fotos: [{ ico: "🥾", cap: "Ruta guiada", bg: "linear-gradient(135deg, #204e32,#4d9a5b)" }]
+  },
+  {
+    baseId: 7, tipo: "TAL", titulo: "Taller de Teatro", categoria: "Interior", dificultad: "Media",
+    plazasTotal: 16, precio: 14,
+    diasMenores: "Miércoles 17:00", diasAdultos: "Miércoles 19:00",
+    libresMenores: 7, libresAdultos: 8,
+    organizacion: "Interpretación, expresión y escena",
+    descripcion: "Improvisación, voz y escenas cortas en un entorno sin juicios.",
+    materiales: ["Ropa cómoda y guiones impresos", "Cinta de señalización en suelo", "Monitor de teatro"],
+    fotos: [{ ico: "🎭", cap: "Ensayo de escena", bg: "linear-gradient(135deg, #4b2c5e,#9b5de5)" }]
+  },
+  {
+    baseId: 11, tipo: "TAL", titulo: "Sala de Atrezzo para Teatro", categoria: "Interior", dificultad: "Fácil / Media",
+    plazasTotal: 16, precio: 12,
+    diasMenores: "Jueves 17:00", diasAdultos: "Jueves 19:00",
+    libresMenores: 10, libresAdultos: 9,
+    organizacion: "Diseño y montaje de escenografía",
+    descripcion: "Construcción de props ligeros y decorados para las obras del proyecto.",
+    materiales: ["Cartón pluma y pistolas de silicona", "Pinturas acrílicas y telas básicas", "Herramientas de corte seguras"],
+    fotos: [{ ico: "🛠️", cap: "Escenografía", bg: "linear-gradient(135deg,#4a3c2d,#b5835a)" }]
+  },
+  {
+    baseId: 8, tipo: "TAL", titulo: "Taller Música / Bandas", categoria: "Interior", dificultad: "Media / Alta",
+    plazasTotal: 24, precio: 30,
+    diasMenores: "Domingos 11:00", diasAdultos: "Domingos 16:30",
+    libresMenores: 9, libresAdultos: 5,
+    organizacion: "Crear 2 bandas desde 0 (24-36 plazas)",
+    descripcion: "Ensayo en sala insonorizada para montar repertorio y tocar en directo.",
+    materiales: ["Sala insonorizada", "Equipo de sonido, micrófonos y pies de micro", "Amplificadores e instrumentos", "Seguro (ref. 80 €/día máx. 50 personas)"],
+    fotos: [{ ico: "🎸", cap: "Sala insonorizada", bg: "linear-gradient(135deg, #2d3268,#5b6cf9)" }]
+  },
+  {
+    baseId: 9, tipo: "SAL", titulo: "Taller de Patinaje", categoria: "Exterior", dificultad: "Media",
+    plazasTotal: 16, precio: 11,
+    diasMenores: "Sábados 10:30", diasAdultos: "Sábados 12:30",
+    libresMenores: 7, libresAdultos: 8,
+    organizacion: "Sesión técnica en pista exterior",
+    descripcion: "Frenos, giros y protecciones obligatorias con monitor.",
+    materiales: ["Protecciones obligatorias (casco, rodilleras, coderas, muñequeras)", "Conos de slalom y botiquín", "Patines propios o alquiler externo"],
+    fotos: [{ ico: "🛼", cap: "Pista y conos", bg: "linear-gradient(135deg, #1d4e56,#2ee59d)" }]
+  },
+  {
+    baseId: 10, tipo: "TAL", titulo: "Taller K-dramas / Cine", categoria: "Interior", dificultad: "Fácil",
+    plazasTotal: 24, precio: 7,
+    diasMenores: "Viernes 17:30", diasAdultos: "Viernes 20:00",
+    libresMenores: 12, libresAdultos: 11,
+    organizacion: "Proyección + zona de debate",
+    descripcion: "Visionado en pantalla grande y charla distendida.",
+    materiales: ["Proyector o pantalla grande", "Equipo de sonido", "Licencia de proyección en local público", "Cojines o sillas cómodas"],
+    fotos: [{ ico: "🍿", cap: "Cine y debate", bg: "linear-gradient(135deg, #3b285c,#ff6b9d)" }]
+  },
+  {
+    baseId: 12, tipo: "ACT", titulo: "Defensa Personal", categoria: "Exterior", dificultad: "Fácil / Media",
+    plazasTotal: 20, precio: 16,
+    diasMenores: "Martes 17:30", diasAdultos: "Martes 19:00",
+    libresMenores: 9, libresAdultos: 8,
+    organizacion: "Sesiones prácticas de seguridad y autoconfianza",
+    descripcion: "Límites, prevención y técnicas básicas en entorno controlado.",
+    materiales: ["Colchonetas/tatami o pista segura", "Guantes y paos de entrenamiento", "Monitor especializado", "Seguro de accidentes"],
+    fotos: [{ ico: "🥋", cap: "Tatami y técnica", bg: "linear-gradient(135deg,#5c2b3b,#ff4d6d)" }]
+  },
+  {
+    baseId: 13, tipo: "TAL", titulo: "Taller de Videopodcast", categoria: "Interior", dificultad: "Media / Alta",
+    plazasTotal: 12, precio: 25,
+    diasMenores: "Sábados 11:00", diasAdultos: "Sábados 16:00",
+    libresMenores: 6, libresAdultos: 5,
+    organizacion: "Grabación y producción en plató real",
+    descripcion: "Realización multicámara, iluminación y sonido para episodios de la comunidad.",
+    materiales: ["Plató, 4 cámaras, 4 trípodes y 4 dollys", "Objetivos y 4 mandos servo", "Micrófonos de mano, lavalier, intercom y cables XLR", "Mesa de sonido, focos, dimmer, mesa iluminación", "Grabadora, ordenador, pantalla y periféricos"],
+    fotos: [{ ico: "🎙️", cap: "4 cámaras y plató", bg: "linear-gradient(135deg,#252b48,#7c6cf9)" }]
+  }
+];
+
+const actividades = [];
+talleresBase.forEach(t => {
+  const prefijo = t.tipo || (t.categoria === "Exterior" ? "SAL" : "TAL");
+  actividades.push({
+    id: t.baseId * 10 + 1,
+    ref: generarReferencia(prefijo),
+    baseId: t.baseId,
+    titulo: t.titulo + " (Menores)",
+    tituloBase: t.titulo,
+    segmento: "Menores",
+    categoria: t.categoria,
+    edad: "12 a 17 años",
+    dias: t.diasMenores,
+    dificultad: t.dificultad,
+    plazasTotal: t.plazasTotal,
+    plazasLibres: t.libresMenores,
+    precio: t.precio,
+    organizacion: t.organizacion,
+    descripcion: t.descripcion + " Grupo exclusivo para menores de 18 años con monitor responsable.",
+    materiales: [...t.materiales],
+    fotos: t.fotos.map(f => ({ ...f })),
+    comentarios: [{ autor: "Moderadora (33)", texto: "Turno de menores separado y supervisado." }]
+  });
+  actividades.push({
+    id: t.baseId * 10 + 2,
+    ref: generarReferencia(prefijo),
+    baseId: t.baseId,
+    titulo: t.titulo + " (Adultos)",
+    tituloBase: t.titulo,
+    segmento: "Adultos",
+    categoria: t.categoria,
+    edad: "18+",
+    dias: t.diasAdultos,
+    dificultad: t.dificultad,
+    plazasTotal: t.plazasTotal,
+    plazasLibres: t.libresAdultos,
+    precio: t.precio,
+    organizacion: t.organizacion,
+    descripcion: t.descripcion + " Grupo exclusivo para adultos (18+, incluyendo quienes ya tienen 18).",
+    materiales: [...t.materiales],
+    fotos: t.fotos.map(f => ({ ...f })),
+    comentarios: [{ autor: "Comunidad 18+", texto: "Turno de adultos independiente del grupo de menores." }]
+  });
+});
+
+const monitores = [
+  { id: "m1", nombre: "Elena Navarro", avatar: "👩‍🏫", rol: "Dinamizadora de ocio y juegos", edad: "29 años", experiencia: "5 años en dinamización juvenil", titulacion: "Monitora de Tiempo Libre (MAT)", idiomas: "Español, Inglés", especialidad: "Juegos cooperativos y grupos sin presión", bio: "Me encargo de que todo el mundo participe a su ritmo y nadie se quede descolgado.", certificados: ["Certificado delitos sexuales", "Primeros auxilios básicos"], talleresBase: [1] },
+  { id: "m2", nombre: "Haeun / Lucía Torres", avatar: "💃", rol: "Profesora y coreógrafa K-pop", edad: "26 años", experiencia: "7 años en baile urbano y K-pop", titulacion: "Grado en Danza Contemporánea + Coreógrafa", idiomas: "Español, Coreano básico, Inglés", especialidad: "Coreografías grupales por niveles", bio: "Divido cada canción paso a paso para que disfrutes desde el primer ensayo.", certificados: ["Certificado delitos sexuales", "Prevención de lesiones"], talleresBase: [2] },
+  { id: "m3", nombre: "Marta Soler", avatar: "🧵", rol: "Diseñadora y profesora de costura", edad: "34 años", experiencia: "9 años en confección y vestuario escénico", titulacion: "Técnica Superior en Patronaje y Moda", idiomas: "Español, Valenciano", especialidad: "Customización y vestuario K-pop / teatro", bio: "Te enseño desde enhebrar la máquina hasta montar una chaqueta completa.", certificados: ["Certificado delitos sexuales"], talleresBase: [3] },
+  { id: "m4", nombre: "Sara Gil", avatar: "💄", rol: "Maquilladora y caracterizadora", edad: "28 años", experiencia: "6 años en cine y teatro", titulacion: "Caracterización y Maquillaje Profesional", idiomas: "Español", especialidad: "Higiene, colorimetría y efectos teatrales", bio: "Trabajamos por parejas con pincelería individual y ambiente tranquilo.", certificados: ["Certificado delitos sexuales", "Higiene sanitaria"], talleresBase: [4] },
+  { id: "m5", nombre: "Daniel Ruiz", avatar: "🎨", rol: "Ilustrador y profesor de dibujo", edad: "31 años", experiencia: "8 años impartiendo ilustración y cómic", titulacion: "Bellas Artes · Máster en Ilustración", idiomas: "Español, Inglés", especialidad: "Boceto, grafito y acuarela relajada", bio: "Un espacio para soltar mano sin buscar la perfección.", certificados: ["Certificado delitos sexuales"], talleresBase: [5] },
+  { id: "m6", nombre: "Carlos Mendoza", avatar: "🥾", rol: "Guía de montaña y senderismo", edad: "36 años", experiencia: "10 años en rutas guiadas", titulacion: "Técnico Deportivo en Media Montaña (TD2)", idiomas: "Español, Francés", especialidad: "Rutas adaptativas y seguridad exterior", bio: "Ritmo tranquilo, paradas para disfrutar y botiquín siempre en la mochila.", certificados: ["Certificado delitos sexuales", "Primeros auxilios en montaña"], talleresBase: [6] },
+  { id: "m7", nombre: "Irene Vega", avatar: "🎭", rol: "Actriz y profesora de teatro", edad: "30 años", experiencia: "7 años en interpretación y pedagogía teatral", titulacion: "Arte Dramático (ESAD)", idiomas: "Español, Valenciano", especialidad: "Improvisación, voz y escenas cortas", bio: "El teatro es un refugio para expresarte sin que nadie te juzgue.", certificados: ["Certificado delitos sexuales"], talleresBase: [7, 11] },
+  { id: "m8", nombre: "Álex Martín", avatar: "🎸", rol: "Músico y coordinador de bandas", edad: "29 años", experiencia: "8 años en bandas y producción sonora", titulacion: "Educación Musical y Técnico de Sonido", idiomas: "Español, Inglés", especialidad: "Montaje de bandas desde cero", bio: "No hace falta ser virtuos@, solo ganas de tocar y escucharnos.", certificados: ["Certificado delitos sexuales"], talleresBase: [8] },
+  { id: "m9", nombre: "Nuria Campos", avatar: "🛼", rol: "Monitora de patinaje", edad: "25 años", experiencia: "5 años en escuelas de patinaje", titulacion: "Técnica en Patinaje Urbano", idiomas: "Español", especialidad: "Frenos, giros y seguridad con protecciones", bio: "Empezamos por la estabilidad y la confianza en pista.", certificados: ["Certificado delitos sexuales", "Primeros auxilios"], talleresBase: [9] },
+  { id: "m10", nombre: "Javi Ortega", avatar: "🍿", rol: "Moderador de cine y K-dramas", edad: "27 años", experiencia: "4 años en cinefórums juveniles", titulacion: "Comunicación Audiovisual", idiomas: "Español, Inglés", especialidad: "Debates seguros y análisis narrativo", bio: "Vemos la proyección en pantalla grande y luego charlamos sin presión.", certificados: ["Certificado delitos sexuales"], talleresBase: [10] },
+  { id: "m11", nombre: "Raúl Herrera", avatar: "🥋", rol: "Instructor de defensa personal", edad: "35 años", experiencia: "12 años en artes marciales y autoprotección", titulacion: "Monitor Nacional de Defensa Personal", idiomas: "Español", especialidad: "Límites, prevención y confianza corporal", bio: "Clases prácticas en tatami centradas en tu seguridad.", certificados: ["Certificado delitos sexuales", "Primeros auxilios"], talleresBase: [12] },
+  { id: "m12", nombre: "Paula Domínguez", avatar: "🎙️", rol: "Realizadora de videopodcast", edad: "32 años", experiencia: "9 años en realización multicámara", titulacion: "Ingeniería de Sonido y Realización TV", idiomas: "Español, Inglés", especialidad: "Plató, 4 cámaras, iluminación y audio", bio: "Aprendemos haciendo: cada persona prueba cámara, mesa y micro.", certificados: ["Certificado delitos sexuales"], talleresBase: [13] }
+];
+
+function getMonitorForTaller(baseId) {
+  return monitores.find(m => m.talleresBase.includes(baseId)) || monitores[0];
+}
+
+function openMonitorProfile(monitorId) {
+  const m = monitores.find(x => x.id === monitorId);
+  if (!m) return;
+  document.getElementById("detailContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <div class="profile-hero">
+      <div class="profile-pic">${m.avatar}</div>
+      <div>
+        <h2 style="margin:0 0 2px;">${m.nombre}</h2>
+        <div class="monitor-role">${m.rol}</div>
+        <div class="meta" style="margin: 2px 0 0;">${m.edad} · ${m.experiencia}</div>
+      </div>
+    </div>
+    <div class="tags">
+      ${m.certificados.map(c => `<span class="tag accent">✓ ${c}</span>`).join("")}
+    </div>
+    <div class="summary-box">
+      <div class="row"><span><strong>Titulación:</strong></span><span>${m.titulacion}</span></div>
+      <div class="row"><span><strong>Idiomas:</strong></span><span>${m.idiomas}</span></div>
+      <div class="row"><span><strong>Especialidad:</strong></span><span>${m.especialidad}</span></div>
+      <p style="margin:10px 0 0; color:#dce2f5;">"${m.bio}"</p>
+    </div>
+    <button class="btn" onclick="closeModal('detailModal')">Cerrar perfil</button>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+const refugios = [
+  { nombre: "Espacio Abierto Centro", ciudad: "Alicante / Centro", tipo: "Local aliado · Biblioteca y café", horario: "L-V 10:00-20:00", desc: "Espacio tranquilo con acceso libre, wifi, punto de información y mesas para conocer gente sin presión." },
+  { nombre: "Casa Joven", ciudad: "Sant Vicent del Raspeig", tipo: "Punto de encuentro · Juegos y ensayo", horario: "M-S 16:00-21:00", desc: "Salas para juegos de mesa, ensayo de música y talleres creativos con personal de apoyo." },
+  { nombre: "Parque Sur (Punto Seguro)", ciudad: "Zona exterior", tipo: "Quedadas al aire libre", horario: "Diurno", desc: "Punto de encuentro oficial para salidas de senderismo, patinaje y defensa personal." }
+];
+
+const saludBiblioteca = [
+  {
+    id: "nd-aacc-ci", area: "mental", areaLabel: "Neurodivergencias Menú", subArea: "neuro", ico: "🧠", lectura: "10 min",
+    titulo: "Altas Capacidades (AACC) y Alto CI",
+    sub: "No siempre es neurodivergencia aislada: puede ir con o sin diagnóstico asociado y con distintos perfiles",
+    tags: ["AACC", "Alto CI", "Adultos", "Cuidadores"],
+    resumen: "Las Altas Capacidades y el Alto CI describen un perfil cognitivo de alta velocidad, profundidad o interconexión. Pueden darse con o sin otras neurodivergencias y no siempre implican rendimiento académico lineal.",
+    secciones: [
+      { titulo: "1. Qué es y qué no es", parrafos: ["Tener AACC o Alto CI no significa 'sacar siempre dieces' ni tener resuelta la vida emocional. Tampoco obliga a que exista una etiqueta de neurodivergencia adicional: hay perfiles con AACC sin comorbilidad y perfiles de doble excepcionalidad (2e)."] },
+      { titulo: "2. Señales frecuentes y acompañamiento", lista: ["Pensamiento divergente, necesidad de comprender el porqué y aburrimiento ante tareas repetitivas.", "Enmascaramiento (masking) en infancia o adolescencia para encajar.", "Acompañamiento: validar el cansancio mental, evitar exigir 'que pueda con todo' y dar espacios de pares."] }
+    ],
+    botones: [
+      { label: "Ver menú de Neurodivergencias", tipo: "neuroMenu", val: "neuro", estilo: "btn" },
+      { label: "Chat 24h sin llamar", tipo: "urgentChat", val: "aacc", estilo: "btn-ghost" }
+    ]
+  },
+  {
+    id: "nd-asperger-niveles", area: "mental", areaLabel: "Neurodivergencias Menú", subArea: "neuro", ico: "🧩", lectura: "11 min",
+    titulo: "Asperger y distintos niveles de apoyo",
+    sub: "El perfil Asperger ya se sitúa en un nivel dentro del espectro: cómo entender grados, apoyos y diferencias reales",
+    tags: ["Asperger", "Niveles", "Espectro", "TEA"],
+    resumen: "Aclaración clave: Asperger ya es en sí un perfil/nivel dentro del espectro autista (históricamente asociado a sin discapacidad intelectual ni retraso del lenguaje estructural), y aun así cada persona necesita distintos niveles de apoyo según el contexto, el estrés o la sobrecarga sensorial.",
+    secciones: [
+      { titulo: "1. Asperger como nivel y gradación de apoyos", parrafos: ["En la práctica clínica y comunitaria actual, el término Asperger se entiende como parte del espectro autista (TEA), y la diferencia real en el día a día está en el nivel de apoyo necesario (bajo/intermitente, moderado o alto en momentos de crisis o burnout)."] },
+      { titulo: "2. Cómo se vive en distintos momentos", lista: ["En entornos predecibles puede parecer autonomía alta; en cambios bruscos o ruido sostenido el nivel de apoyo requerido sube.", "Comunicación literal, necesidad de anticipación y agotamiento tras socializar.", "Cómo acompañar: acuerdos explícitos, evitar ironías ambiguas y respetar pausas."] }
+    ],
+    botones: [
+      { label: "Ver menú de Neurodivergencias", tipo: "neuroMenu", val: "neuro", estilo: "btn" },
+      { label: "Chat 24h sin llamar", tipo: "urgentChat", val: "asperger", estilo: "btn-ghost" }
+    ]
+  },
+  {
+    id: "nd-paz-sensibilidad", area: "mental", areaLabel: "Neurodivergencias Menú", subArea: "neuro", ico: "🌿", lectura: "8 min",
+    titulo: "Paz, regulación sensorial y Alta Sensibilidad (PAS)",
+    sub: "Espacios de calma, sensibilidad sensorial y regulación sin forzar etiquetas rígidas",
+    tags: ["Paz", "PAS", "Sensorial", "Calma"],
+    resumen: "No todo malestar o sensibilidad encaja en un único molde; muchas personas buscan paz, regulación sensorial o entienden su rasgo como Persona Altamente Sensible (PAS) con o sin otras neurodivergencias.",
+    secciones: [
+      { titulo: "1. Regulación y entorno de paz", lista: ["Reducir estímulos simultáneos (pantallas, ruido, conversaciones cruzadas).", "Tener un 'plan de salida' o rincón tranquilo en quedadas y talleres.", "Distinguir entre cansancio sensorial y falta de ganas sociales."] }
+    ],
+    botones: [
+      { label: "Ver menú de Neurodivergencias", tipo: "neuroMenu", val: "neuro", estilo: "btn" },
+      { label: "Ver talleres tranquilos", tipo: "tallerPage", val: 51, estilo: "btn-ghost" }
+    ]
+  },
+  {
+    id: "nd-tdah", area: "mental", areaLabel: "Neurodivergencias Menú", subArea: "neuro", ico: "⚡", lectura: "8 min",
+    titulo: "TDAH (atención, impulsividad e hiperfoco)",
+    sub: "Funcionamiento ejecutivo, motivación por interés, fatiga y estrategias prácticas",
+    tags: ["TDAH", "Ejecutivo", "Hiperfoco"],
+    resumen: "El TDAH no es 'falta de atención', sino una regulación distinta de la atención, el tiempo y la dopamina: alterna bloqueos con hiperfoco intenso.",
+    secciones: [
+      { titulo: "1. Claves prácticas", lista: ["Externalizar recordatorios, alarmas visuales y pasos microscópicos.", "Cuidar el sueño y la transición tras bloques de hiperfoco."] }
+    ],
+    botones: [
+      { label: "Ver menú de Neurodivergencias", tipo: "neuroMenu", val: "neuro", estilo: "btn" }
+    ]
+  },
+  {
+    id: "nd-tea-dislexia", area: "mental", areaLabel: "Neurodivergencias Menú", subArea: "neuro", ico: "📘", lectura: "8 min",
+    titulo: "TEA, Dislexia y otras neurodivergencias",
+    sub: "Espectro autista, dificultades específicas del aprendizaje y combinaciones (2e)",
+    tags: ["TEA", "Dislexia", "2e"],
+    resumen: "Cada neurodivergencia tiene su propia lógica: el espectro autista (TEA), la dislexia, la dispraxia o la discalculia pueden presentarse solas o combinadas.",
+    secciones: [
+      { titulo: "1. Apoyos que sí ayudan", lista: ["Instrucciones claras, alternativas de lectura/audio y cero burlas por errores ortográficos o de ritmo."] }
+    ],
+    botones: [
+      { label: "Ver menú de Neurodivergencias", tipo: "neuroMenu", val: "neuro", estilo: "btn" }
+    ]
+  },
+  {
+    id: "m-ansiedad", area: "mental", areaLabel: "Salud Mental", ico: "🌊", lectura: "9 min",
+    titulo: "Ansiedad y ataques de pánico: guía enciclopédica",
+    sub: "Qué es, cómo funciona en el cuerpo, qué hacer en crisis, tratamiento y cómo ayudar a alguien con ansiedad",
+    tags: ["Crisis", "Cuerpo", "Cuidadores"],
+    resumen: "La ansiedad es un mecanismo natural de supervivencia que se activa para protegernos del peligro. El problema aparece cuando la alarma salta con demasiada frecuencia, sin peligro real o se mantiene encendida demasiado tiempo.",
+    breath: true,
+    secciones: [
+      { titulo: "1. Qué es la ansiedad y qué es un ataque de pánico", parrafos: ["Cuando el cerebro percibe una amenaza (real o imaginada), activa el sistema nervioso simpático y libera adrenalina y cortisol. El corazón late más rápido, la respiración se acelera y los músculos se tensan para prepararte para huir o defenderte.", "Un ataque de pánico es un pico brusco de esa alarma física que suele alcanzar su máximo en 10 minutos y luego baja. Aunque se siente aterrador (como falta de aire o miedo a morir), no suele ser mortal ni significa que estés 'perdiendo la cabeza'."] },
+      { titulo: "2. Síntomas físicos, mentales y conductuales", lista: ["Físicos: palpitaciones, opresión en el pecho, nudo en el estómago o garganta, mareo, hormigueo en manos, sudoración, temblores.", "Mentales: pensamientos en bucle, anticipación catastrófica, sensación de irrealidad (despersonalización/desrealización), dificultad para concentrarse.", "Conductuales: evitar sitios o personas, buscar seguridad constante, irritabilidad o bloqueo."] },
+      { titulo: "3. Qué hacer durante un pico (para ti)", lista: ["Acepta la ola física: luchar contra los síntomas suele subir la alarma. Repite: 'es adrenalina, va a bajar'.", "Alarga la exhalación: inhala 4 s y exhala en 6 s (o usa el ciclo 4-4-4 en pantalla).", "Ancla tus sentidos (5-4-3-2-1): nombra 5 cosas que ves, 4 que tocas, 3 que oyes, 2 que hueles y 1 que saboreas.", "Agua fría en muñecas o cara para estimular el reflejo de calma del sistema nervioso."] },
+      { titulo: "4. Cómo acompañar a alguien con ansiedad o pánico", lista: ["Mantén la voz baja, calmada y frases cortas.", "No digas 'cálmate' ni 'no pasa nada'; di 'estoy aquí contigo, respira conmigo, esto va a pasar'.", "Pregunta si prefiere contacto físico o espacio antes de abrazarle.", "No fuerces a la persona a dar explicaciones en medio del ataque."] }
+    ],
+    botones: [
+      { label: "Chat de apoyo sin llamar (24h)", tipo: "urgentChat", val: "ansiedad", estilo: "btn" }
+    ]
+  },
+  {
+    id: "m-depresion", area: "mental", areaLabel: "Salud Mental", ico: "🌧️", lectura: "9 min",
+    titulo: "Depresión y baja autoestima: comprensión y acompañamiento",
+    sub: "Diferencia con la tristeza, síntomas invisibles, qué ayuda y qué evitar decir",
+    tags: ["Ánimo", "Familia", "Cuidadores"],
+    resumen: "La depresión no es pereza, falta de voluntad ni estar 'triste sin motivo'. Es un trastorno del estado de ánimo que afecta a la energía, al sueño, a la memoria y a la capacidad de sentir placer o esperanza.",
+    secciones: [
+      { titulo: "1. En qué se diferencia de la tristeza normal", parrafos: ["La tristeza es una emoción pasajera vinculada a algo concreto y no suele bloquear tu vida durante semanas. La depresión se mantiene la mayor parte del día durante semanas o meses e incluye síntomas físicos (agotamiento extremo, insomnio o dormir demasiado, cambios de apetito) y cognitivos (culpa, lentitud mental, sensación de vacío)."] },
+      { titulo: "2. Estrategias reales para sostener el día", lista: ["Activación conductual mínima: no esperes a tener ganas para hacer algo pequeño (lavarte la cara, abrir la ventana, beber un vaso de agua).", "Reduce el listón: divide las tareas en micro-pasos y date permiso para hacer lo mínimo viable.", "Cuida lo básico biológico: luz natural por la mañana, hidratación y no pasar todo el día en la cama."] },
+      { titulo: "3. Cómo ayudar a alguien con depresión (qué decir y qué evitar)", lista: ["Evita: 'tienes que poner de tu parte', 'otros están peor', 'sal y anímate'.", "Sí ayuda: 'no tienes que hablar si no tienes fuerzas, me siento contigo', '¿te acerco agua o algo de comer?', 'te acompaño a pedir cita si quieres'."] }
+    ],
+    botones: [
+      { label: "Ir a Streaming / Videopodcast", tipo: "nav", val: "streaming", estilo: "btn" }
+    ]
+  },
+  {
+    id: "m-ideacion", area: "mental", areaLabel: "Salud Mental", ico: "🆘", lectura: "7 min",
+    titulo: "Ideación suicida y crisis: prevención y guía para cuidadores",
+    sub: "Qué es, señales de alarma, protocolo paso a paso y recursos gratuitos 24h",
+    tags: ["Crisis", "24h", "Sin llamar"],
+    resumen: "Hablar abiertamente y con respeto sobre el suicidio no 'mete la idea en la cabeza'; al contrario, alivia la soledad y permite pedir ayuda a tiempo.",
+    secciones: [
+      { titulo: "1. Qué hacer si tú estás teniendo pensamientos de suicidio", lista: ["No tienes que resolver tu vida hoy. Tu objetivo inmediato es estar a salvo las próximas horas.", "Aléjate de cualquier objeto o lugar peligroso y quédate en un espacio acompañado o con la puerta abierta.", "Escribe una frase corta en el chat 24h si no te atreves a llamar, o marca el 024 (gratuito y confidencial) o el 112 si el riesgo es inmediato."] },
+      { titulo: "2. Señales de alerta en otra persona (familia, amigos, parejas)", lista: ["Comentarios de despedida, sensación de ser una carga o desesperanza total.", "Cambios bruscos de ánimo (incluida una calma repentina tras una etapa muy oscura).", "Aislamiento repentino, regalar pertenencias o dejar de hacer planes."] },
+      { titulo: "3. Cómo actuar si alguien te dice que quiere hacerse daño", lista: ["Escucha sin juzgar, sin sermones y sin minimizar su dolor.", "Pregunta con claridad si tiene un plan o medios a su alcance.", "No prometas guardar el secreto si su vida corre peligro: acompáñale a buscar ayuda profesional o llama al 024 / 112 con esa persona."] }
+    ],
+    botones: [
+      { label: "Hablar por chat sin llamar (24h)", tipo: "urgentChat", val: "ideacion", estilo: "btn-urgent" },
+      { label: "Llamar al 024", tipo: "tel", val: "tel:024", estilo: "btn" },
+      { label: "Llamar al 112", tipo: "tel", val: "tel:112", estilo: "btn-ghost" }
+    ]
+  },
+  {
+    id: "f-autocuidado", area: "fisica", areaLabel: "Salud Física", ico: "💪", lectura: "7 min",
+    titulo: "Salud física, sueño, energía y regulación del cuerpo",
+    sub: "Cómo influye el descanso, la alimentación, el movimiento y el dolor en tu mente",
+    tags: ["Descanso", "Cuerpo", "Hábitos"],
+    resumen: "Cuerpo y mente no están separados: la falta de sueño, el sedentarismo prolongado o el estrés sostenido alteran el ánimo, la concentración y la tolerancia al dolor.",
+    secciones: [
+      { titulo: "1. Sueño y descanso (higiene circadiana)", lista: ["La luz brillante y el móvil justo antes de dormir retrasan la melatonina y mantienen al cerebro en alerta.", "Una rutina de transición de 30 minutos (luz cálida, ducha templada, lectura o audio suave) mejora la calidad del sueño.", "En personas neurodivergentes o con ansiedad, escribir las preocupaciones en papel antes de acostarse ayuda a 'descargar' la mente."] },
+      { titulo: "2. Movimiento progresivo y seguridad", lista: ["Caminar, patinar, bailar o hacer senderismo libera tensión acumulada sin exigir rendimiento deportivo.", "Calienta antes de empezar, hidrátate y para ante dolor articular agudo.", "En patinaje y deportes de contacto, las protecciones son obligatorias."] }
+    ],
+    botones: [
+      { label: "Senderismo (Adultos)", tipo: "tallerPage", val: 62, estilo: "btn" },
+      { label: "Defensa Personal", tipo: "tallerPage", val: 122, estilo: "btn-ghost" }
+    ]
+  },
+  {
+    id: "j-bullying", area: "juridica", areaLabel: "Parte Jurídica y Bullying", ico: "⚖️", lectura: "11 min",
+    titulo: "Bullying, ciberacoso y derechos legales: guía completa",
+    sub: "Diferencia entre conflicto y acoso, cómo actuar si el centro lo camufla, pruebas y vías de denuncia",
+    tags: ["Legal", "Aulas", "Pruebas", "016"],
+    resumen: "El acoso escolar (bullying) no es 'cosa de niños' ni un simple conflicto. Existe cuando hay desequilibrio de poder, repetición en el tiempo e intención de dañar, humillar o aislar.",
+    secciones: [
+      { titulo: "1. Diferencia entre conflicto y bullying (y casos camuflados)", lista: ["Conflicto puntual: desacuerdo ocasional entre iguales donde ambos tienen capacidad similar de defenderse.", "Bullying: agresiones físicas, verbales, exclusión social o difamación repetida, donde una parte queda indefensa.", "Caso camuflado: cuando el centro minimiza el acoso llamándolo 'falta de convivencia' o 'broma' para evitar abrir protocolo oficial."] },
+      { titulo: "2. Cómo reunir pruebas válidas (cadena de custodia)", lista: ["Lleva un diario cronológico: fecha, hora, lugar, qué ocurrió exactamente y quién lo vio.", "Guarda capturas completas (con nombre de usuario, URL y fecha/hora visible) sin recortar ni editar.", "Conserva correos, mensajes con el centro, partes médicos y fotos de lesiones si las hubiera."] },
+      { titulo: "3. Pasos legales y administrativos en España", lista: ["1) Solicita por escrito en el centro educativo (por registro de entrada o correo con acuse) la activación inmediata del protocolo de acoso.", "2) Si el centro no actúa o lo camufla, acude a la Inspección Educativa con tu cronología y copias de los escritos.", "3) Ante amenazas, agresiones, coacciones o difusión de imágenes sin permiso, puedes acudir a Comisaría / Guardia Civil o a Fiscalía de Menores.", "4) En casos de violencia de género, el 016 es gratuito, confidencial y no deja rastro en la factura telefónica."] }
+    ],
+    botones: [
+      { label: "Registrar aviso de centro", tipo: "report", val: "centro", estilo: "btn" },
+      { label: "Chat sin llamar (24h)", tipo: "urgentChat", val: "juridica", estilo: "btn-ghost" },
+      { label: "Llamar al 016", tipo: "tel", val: "tel:016", estilo: "btn-urgent" }
+    ]
+  }
+];
+
+let saludAreaFilter = "todas";
+let saludSearch = "";
+let saludDocId = null;
+let guardadosSalud = ["nd-aacc-ci", "nd-asperger-niveles", "j-bullying"];
+let checksSalud = {};
+
+const usuarioActual = {
+  nombre: "Moderadora / Dueña (33 años)",
+  alias: "Moderadora",
+  avatar: "👩",
+  edad: 33,
+  intereses: "Música, canto, talleres creativos",
+  bio: "Fundadora y moderadora de Un lugar seguro.",
+  esModeradoraDuena: true,
+  dniVerificado: false,
+  dniNumero: "",
+  anonimo: false
+};
+let perfilesCreados = [
+  { nombre: "Moderadora / Dueña", alias: "Moderadora", avatar: "👩", edad: 33, rol: "Dueña / Moderadora", intereses: "Música, talleres" }
+];
+let registroDniLogs = [
+  { fecha: "Hoy 09:00", usuario: "Moderadora / Dueña (33 años)", sala: "Menores (14-17)", accion: "Acceso de moderación autorizado (DNI pendiente de archivo)" }
+];
+
+const chatRooms = {
+  "menores": [
+    { a: "Agente IA 24h", t: "Hola 👋 Estoy aquí siempre. Si hoy no hay nadie escribiendo, puedes contarme cómo estás o qué taller te apetece.", ai: true },
+    { a: "Leo (16)", t: "¿Alguien va al taller de Juegos de Mesa del sábado?" }
+  ],
+  "18-25": [
+    { a: "Agente IA 24h", t: "Sala 18-25 activa 24/7. Respondo al instante si el grupo está en silencio.", ai: true },
+    { a: "Sofía (21)", t: "El grupo de K-pop 18+ quedó genial." }
+  ],
+  "25-30": [
+    { a: "Agente IA 24h", t: "Buenas · Aquí estoy para acompañarte si buscas planes o desahogarte.", ai: true }
+  ],
+  "30-40": [
+    { a: "Agente IA 24h", t: "Espacio 30-40 disponible. ¿Te apetece algún taller de adultos?", ai: true }
+  ]
+};
+
+let urgentChatMsgs = [
+  { a: "Agente Apoyo 24h", t: "No hace falta que llames si no puedes. Escríbeme aquí lo que sientes y vamos paso a paso.", ai: true }
+];
+
+// Estado de directos y cámara nativa
+let liveStream = null;
+let liveFacingMode = "environment";
+let liveEmitiendo = false;
+let directosGuardados = [
+  { fecha: "2026-12-20", tema: "Salud mental", ref: "ACT-2612-001", titulo: "Videopodcast #01: No estamos solos", origen: "Archivo", enlace: "" },
+  { fecha: "2026-12-22", tema: "Legal", ref: "ACT-2612-002", titulo: "Directo guardado: Bullying y parte jurídica", origen: "Archivo", enlace: "" }
+];
+
+let currentSection = "novedades";
+let tallerDetalleId = null;
+let tallerSegment = "Todos";
+let actFilter = "Todas";
+let misReservas = [];
+let listaEspera = [];
+let searchQuery = "";
+let activeChatRoom = null;
+let breathTimer = null;
+let breathSec = 4;
+let breathPhase = "Inhala";
+let reportesCentros = [
+  { centro: "Ejemplo: IES Norte", nota: "Caso camuflado como convivencia; aviso guardado en prueba local." }
+];
+
+function updateSaludStickyBar() {
+  const bar = document.getElementById("saludStickyBar");
+  const app = document.querySelector(".app");
+  if (!bar) return;
+  if (currentSection === "salud") {
+    bar.classList.add("active");
+    if (app) app.classList.add("salud-mode");
+  } else {
+    bar.classList.remove("active");
+    if (app) app.classList.remove("salud-mode");
+  }
+}
+
+function buildArcMenu() {
+  const arc = document.getElementById("arcMenu");
+  arc.innerHTML = menuItems.map(item => `
+    <button class="arc-item ${currentSection === item.id ? 'active' : ''} ${item.live ? 'live' : ''}" id="arc-${item.id}" onclick="switchSection('${item.id}')">
+      <div class="arc-circle">${item.ico}</div>
+      <span>${item.label}</span>
+    </button>
+  `).join("");
+  const activeEl = document.getElementById("arc-" + currentSection);
+  if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
+
+function switchSection(id) {
+  stopBreath();
+  if (currentSection === "directos" && id !== "directos") {
+    detenerCamaraLive(true);
+  }
+  currentSection = id;
+  tallerDetalleId = null;
+  activeChatRoom = null;
+  saludDocId = null;
+  buildArcMenu();
+  render();
+  document.getElementById("content").scrollTop = 0;
+}
+
+function openTallerPage(id) {
+  const a = actividades.find(x => x.id === id);
+  if (a && a.segmento === "Menores" && !puedeEntrarTallerMenores()) {
+    openLockZonaMenores(a.titulo);
+    return;
+  }
+  if (a && a.segmento === "Adultos" && esMenorHasta18() && !esModeradora()) {
+    openInfoModal("Separación por edad", "Zona exclusiva Adultos (18+)", "Las cuentas de menores de 18 años no pueden entrar en talleres de adultos (18+).");
+    return;
+  }
+  stopBreath();
+  currentSection = "actividades";
+  tallerDetalleId = id;
+  buildArcMenu();
+  render();
+  document.getElementById("content").scrollTop = 0;
+}
+
+function openSaludMenu(key) {
+  stopBreath();
+  currentSection = "salud";
+  saludAreaFilter = (key === "todas" || key === "neuro" || saludBiblioteca.some(x => x.area === key)) ? key : "todas";
+  saludDocId = null;
+  buildArcMenu();
+  render();
+  document.getElementById("content").scrollTop = 0;
+}
+
+function openSaludDoc(docId) {
+  stopBreath();
+  currentSection = "salud";
+  saludDocId = docId;
+  buildArcMenu();
+  render();
+  document.getElementById("content").scrollTop = 0;
+  const doc = saludBiblioteca.find(x => x.id === docId);
+  if (doc && doc.breath) startBreath();
+}
+
+function toggleGuardarSalud(docId, ev) {
+  if (ev) ev.stopPropagation();
+  if (guardadosSalud.includes(docId)) {
+    guardadosSalud = guardadosSalud.filter(x => x !== docId);
+  } else {
+    guardadosSalud.push(docId);
+  }
+  render();
+}
+
+function startBreath() {
+  stopBreath();
+  breathSec = 4; breathPhase = "Inhala";
+  breathTimer = setInterval(() => {
+    breathSec -= 1;
+    if (breathSec <= 0) {
+      breathSec = 4;
+      breathPhase = breathPhase === "Inhala" ? "Mantén" : (breathPhase === "Mantén" ? "Suelta" : "Inhala");
+    }
+    const p = document.getElementById("breathPhase");
+    const c = document.getElementById("breathCount");
+    if (p && c) { p.textContent = breathPhase; c.textContent = breathSec + "s"; }
+  }, 1000);
+}
+function stopBreath() { if (breathTimer) { clearInterval(breathTimer); breathTimer = null; } }
+
+function runActionButton(tipo, val) {
+  if (tipo === "nav") switchSection(val);
+  else if (tipo === "tallerPage") openTallerPage(val);
+  else if (tipo === "tallerSegment") { tallerSegment = val; switchSection("actividades"); }
+  else if (tipo === "report") openReportForm();
+  else if (tipo === "urgentChat") openUrgentChat(val);
+  else if (tipo === "neuroMenu") openSaludMenu("neuro");
+}
+
+function aiReplyFor(text, esUrgente = false) {
+  const t = text.toLowerCase();
+  if (esUrgente || t.includes("suicid") || t.includes("morir") || t.includes("daño") || t.includes("llorar")) {
+    return "Te leo. No estás sola/o en esto. Respira un poco despacio; si en algún momento quieres hablar con voz humana sin compromiso, el 024 y el 112 están 24h. ¿Qué ha pasado hoy?";
+  }
+  if (t.includes("ansiedad") || t.includes("nervio") || t.includes("ataque")) {
+    return "Vamos a bajar el ritmo: inhala 4s, mantén 4s, suelta 4s. Estoy aquí contigo mientras pasa el pico.";
+  }
+  if (t.includes("taller") || t.includes("k-pop") || t.includes("juego") || t.includes("quedar")) {
+    return "Puedes ver los talleres separados por Menores y Adultos en Actividades, con fotos, materiales y reserva.";
+  }
+  return "Gracias por escribir 💙 Sigo activo aquí las 24h para acompañarte. Si quieres, dime tu edad o qué te apetece hacer hoy.";
+}
+
+function openUrgentChat(motivo = "") {
+  document.getElementById("detailContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <div class="ai-badge">Agente IA 24h · Sin llamar</div>
+    <h2 style="margin:6px 0 4px;">Chat de Apoyo Inmediato</h2>
+    <div class="meta">Pensado para cuando no te atreves a llamar. Respuesta automática 24/7 (prototipo).</div>
+    <div id="urgentChatBox" style="max-height:260px; overflow-y:auto; margin: 10px 0;">
+      ${urgentChatMsgs.map(m => `
+        <div class="chat-bubble ${m.ai ? 'ai' : 'me'}">
+          <div class="chat-author">${m.a}</div>
+          <div>${m.t}</div>
+        </div>
+      `).join("")}
+    </div>
+    <div style="display: flex;gap:8px;">
+      <input id="urgInput" placeholder="${motivo ? 'Escribe cómo te sientes...' : 'Escribe aquí sin llamar...'}" style="flex:1;padding:10px;border-radius: 12px; border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <button class="btn" style="width:auto;padding:0 14px;" onclick="sendUrgentChat()">Enviar</button>
+    </div>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function sendUrgentChat() {
+  const inp = document.getElementById("urgInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  urgentChatMsgs.push({ a: "Tú", t: val, ai: false });
+  urgentChatMsgs.push({ a: "Agente Apoyo 24h", t: aiReplyFor(val, true), ai: true });
+  openUrgentChat();
+}
+
+function getCupoInfo(a) {
+  const libres = Math.max(0, a.plazasLibres);
+  const ocupadas = Math.max(0, a.plazasTotal - libres);
+  const pct = a.plazasTotal > 0 ? Math.min(100, Math.round((ocupadas / a.plazasTotal) * 100)) : 100;
+  const llena = libres <= 0;
+  const reservada = misReservas.includes(a.id);
+  const enEspera = listaEspera.includes(a.id);
+  return { libres, ocupadas, pct, llena, reservada, enEspera };
+}
+
+function renderCapBar(a) {
+  const c = getCupoInfo(a);
+  const cls = c.llena ? "full" : (c.pct >= 75 ? "warn" : "");
+  return `
+    <div class="cap-box">
+      <div class="cap-head">
+        <span>Cupo: ${c.ocupadas}/${a.plazasTotal} ocupadas</span>
+        <span style="color:${c.llena ? '#ff99ac' : 'var(--accent)'};">${c.llena ? 'COMPLETO (0 libres)' : c.libres + ' libres'}</span>
+      </div>
+      <div class="cap-bar"><div class="cap-fill ${cls}" style="width:${c.pct}%;"></div></div>
+    </div>
+  `;
+}
+
+function cancelarReserva(id) {
+  const a = actividades.find(x => x.id === id);
+  if (!a) return;
+  misReservas = misReservas.filter(x => x !== id);
+  if (a.plazasLibres < a.plazasTotal) a.plazasLibres += 1;
+  render();
+}
+
+function entrarListaEspera(id) {
+  if (!listaEspera.includes(id)) listaEspera.push(id);
+  openInfoModal("Lista de espera", "Cupo completo", "Te hemos apuntado en la lista de espera de este taller. Si alguien libera su plaza, te avisaremos.");
+  render();
+}
+
+function esModeradora() { return Boolean(usuarioActual.esModeradoraDuena); }
+function esAdulto() { if (esModeradora()) return false; return usuarioActual.edad >= 18; }
+function esMenorHasta18() { if (esModeradora()) return false; return usuarioActual.edad < 18; }
+function puedeEntrarZonaMenores() {
+  if (esModeradora()) return true;
+  if (esAdulto()) return false;
+  return usuarioActual.dniVerificado && usuarioActual.edad < 18;
+}
+function puedeEntrarTallerMenores() { return puedeEntrarZonaMenores(); }
+function puedeEntrarSalaMenores() { return puedeEntrarZonaMenores(); }
+
+function openLockZonaMenores(titulo) {
+  document.getElementById("detailContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <div class="lock-banner" style="margin-top:8px;">
+      <h3 style="margin: 0 0 6px;">Separación estricta por edad · Zona Menores</h3>
+      <div class="meta" style="margin:0;color:#ffe08a;">
+        <strong>${titulo}</strong> es exclusivo para <strong>menores de 18 años con DNI verificado</strong>.
+        ${esAdulto()
+          ? 'Las cuentas de adultos (18+) no pueden entrar ni participar en chats, talleres ni espacios de menores.'
+          : 'Debes verificar tu DNI como menor de 18 años en Perfil para acceder.'}
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('detailModal')">Cerrar</button>
+      ${!esAdulto() ? `<button class="btn" onclick="closeModal('detailModal'); switchSection('perfil');">Verificar DNI</button>` : ""}
+    </div>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function openLockTallerMenores(titulo) { openLockZonaMenores(titulo); }
+
+function render() {
+  updateSaludStickyBar();
+  const main = document.getElementById("content");
+  const title = document.getElementById("pageTitle");
+  const sub = document.getElementById("pageSub");
+
+  if (currentSection === "novedades") {
+    title.textContent = "Lo que hemos hecho";
+    sub.textContent = "Un lugar seguro · Comunidad en el mundo real";
+    main.innerHTML = `
+      <div class="stories">
+        ${[["🕺","K-pop"],["🎲","Juegos"],["🎸","Bandas"],["🥾","Rutas"],["🎭","Teatro"],["🍿","K-dramas"]].map(s => `
+          <div class="story" onclick="switchSection('actividades')">
+            <div class="story-ring"><div class="story-inner">${s[0]}</div></div>
+            <span>${s[1]}</span>
+          </div>
+        `).join("")}
+      </div>
+      ${feedPosts.map(p => `
+        <div class="post">
+          <div class="post-head">
+            <div class="author">
+              <div class="avatar">${p.avatar}</div>
+              <div><div class="author-name">${p.autor}</div><div class="author-sub">${p.sub}</div></div>
+            </div>
+            <span class="tag" style="cursor:pointer;" onclick="openTallerPage(${p.actividadId})">Abrir taller</span>
+          </div>
+          <div class="post-media" style="background:${p.grad};">
+            <div class="emoji">${p.emoji}</div>
+            <div class="label">${p.tag}</div>
+          </div>
+          <div class="post-body"><h3>${p.titulo}</h3><p>${p.texto}</p></div>
+          <div class="post-actions">
+            <div class="act-group">
+              <button class="act-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">${p.liked ? '❤️' : '🤍'} ${p.likes}</button>
+              <button class="act-btn" onclick="openTallerPage(${p.actividadId})">Página</button>
+            </div>
+            <button class="btn" style="width:auto;padding:6px 12px; font-size:0.75rem;" onclick="openPayment(${p.actividadId})">Apuntarme</button>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  } else if (currentSection === "actividades") {
+    if (tallerDetalleId !== null) {
+      const a = actividades.find(x => x.id === tallerDetalleId);
+      const c = getCupoInfo(a);
+      title.textContent = a.titulo;
+      sub.textContent = `${a.ref} · ${a.segmento} · ${a.dias} · ${a.precio} €`;
+      const sibling = actividades.find(x => x.baseId === a.baseId && x.segmento !== a.segmento);
+      const m = getMonitorForTaller(a.baseId);
+      main.innerHTML = `
+        <div style="display: flex; justify-content:space-between; align-items:center;gap:8px;margin-bottom:10px;">
+          <button class="breadcrumb" style="margin:0;" onclick="tallerDetalleId=null;render();">← Volver a Talleres</button>
+          ${sibling ? `<button class="breadcrumb" style="margin:0;border-color:rgba(124,108,249,0.5);" onclick="openTallerPage(${sibling.id})">Ver turno ${sibling.segmento} ›</button>` : ""}
+        </div>
+        <div class="card">
+          <div class="tags">
+            <span class="tag ref">${a.ref}</span>
+            <span class="tag ${a.segmento === 'Menores' ? 'kids' : 'adults'}">${a.segmento}</span>
+            <span class="tag">${a.categoria}</span>
+            <span class="tag">${a.edad}</span>
+            <span class="tag ${c.llena ? 'full' : 'accent'}">${c.llena ? 'COMPLETO' : c.libres + '/' + a.plazasTotal + ' libres'}</span>
+          </div>
+          <p class="meta" style="font-size:0.84rem;color:#dce2f5;">${a.descripcion}</p>
+          ${renderCapBar(a)}
+          <div class="section-label">Monitor / Profesor responsable</div>
+          <div class="monitor-card" onclick="openMonitorProfile('${m.id}')">
+            <div class="monitor-avatar">${m.avatar}</div>
+            <div class="monitor-info">
+              <div class="monitor-name">${m.nombre}</div>
+              <div class="monitor-role">${m.rol}</div>
+              <div class="monitor-meta">${m.titulacion} · Pulsa para ver perfil completo</div>
+            </div>
+            <span style="color:var(--muted);">›</span>
+          </div>
+          <div class="section-label">Fotos y ejemplos de sesión</div>
+          <div class="gallery-strip">
+            ${(a.fotos || []).map(f => `
+              <div class="photo-tile" style="background:${f.bg};">
+                <div class="p-ico">${f.ico}</div>
+                <div class="p-cap">${f.cap}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="summary-box">
+            <div class="row"><span><strong>Referencia:</strong></span><span style="font-family:monospace;">${a.ref}</span></div>
+            <div class="row"><span><strong>Organización:</strong></span><span>${a.organizacion}</span></div>
+            <div class="row"><span><strong>Dificultad:</strong></span><span>${a.dificultad}</span></div>
+            <div style="margin-top:8px;"><strong>Materiales y recursos:</strong></div>
+            <ul>${a.materiales.map(mat => `<li>${mat}</li>`).join("")}</ul>
+          </div>
+          ${a.segmento === "Menores" && !puedeEntrarTallerMenores()
+            ? `<div class="lock-banner" style="margin:8px 0 0;">
+                 <div class="meta" style="margin:0 0 8px;color:#ffe08a;"><strong>Solo menores con DNI verificado:</strong> Regístrate con tu DNI como menor en Perfil para poder reservar este taller.</div>
+                 <button class="btn" onclick="switchSection('perfil')">Ir a verificar DNI en Perfil</button>
+               </div>`
+            : (a.segmento === "Menores" && usuarioActual.esModeradoraDuena
+               ? `<div class="card" style="border-color:rgba(247,183,49,0.45); padding: 10px; margin:8px 0;">
+                    <div class="meta" style="margin:0;color:#ffe08a;"><strong>Modo Moderadora / Dueña:</strong> Ves este taller con permiso de supervisión. Solo menores con DNI verificado pueden inscribirse.</div>
+                  </div>`
+               : "")
+          }
+          ${a.segmento === "Menores" && !puedeEntrarTallerMenores()
+            ? ""
+            : (c.reservada
+               ? `<div class="btn-row"><button class="btn" disabled>Plaza reservada</button><button class="btn btn-ghost" onclick="cancelarReserva(${a.id})">Liberar plaza</button></div>`
+               : (c.llena
+                  ? `<button class="btn btn-ghost" ${c.enEspera ? 'disabled' : ''} onclick="entrarListaEspera(${a.id})">${c.enEspera ? 'En lista de espera' : 'Cupo agotado · Entrar en lista de espera'}</button>`
+                  : `<button class="btn" onclick="openPayment(${a.id})">Reservar plaza · ${a.precio.toFixed(2)} €</button>`))
+          }
+        </div>
+        <div class="section-label">Comentarios del taller</div>
+        ${(a.comentarios || []).map(cm => `<div class="card"><div class="chat-author">${cm.autor}</div><div>${cm.texto}</div></div>`).join("")}
+        <div class="card">
+          <div class="field"><label>Añadir foto de ejemplo (título/etiqueta)</label><input id="photoCap" placeholder="Ej. Ensayo general con luces" /></div>
+          <div class="field"><label>Comentario o duda</label><input id="commTxt" placeholder="Escribe aquí..." /></div>
+          <button class="btn btn-ghost" onclick="addTallerComment(${a.id})">Publicar en la ficha</button>
+        </div>
+      `;
+    } else {
+      title.textContent = "Talleres (Menores y Adultos)";
+      sub.textContent = "Todos los talleres tienen ambos grupos por separado";
+      const list = actividades.filter(a => {
+        const okSeg = tallerSegment === "Todos" || a.segmento === tallerSegment;
+        const okCat = actFilter === "Todas" || a.categoria === actFilter;
+        if (!esModeradora()) {
+          if (esAdulto() && a.segmento === "Menores") return false;
+          if (esMenorHasta18() && a.segmento === "Adultos") return false;
+        }
+        return okSeg && okCat;
+      });
+      main.innerHTML = `
+        <div class="card" style="padding:11px 13px;border-color:rgba(46,229,157,0.35); background:rgba(46,229,157,0.08);">
+          <div style="font-size:0.8em;font-weight:700;color:var(--accent); margin-bottom:3px;">Información clara y directa</div>
+          <div class="meta" style="margin:0;color:#dce2f5;">
+            Separación estricta por edad: los adultos (<strong>18+</strong>, incluyendo quienes ya tienen 18) <strong>no ven ni pueden entrar</strong> en talleres ni chats de menores, y los menores de 18 (con DNI verificado) solo ven su segmento.
+          </div>
+        </div>
+        <div class="chips">
+          ${["Todos", "Menores", "Adultos"].map(s =>
+            `<button class="chip ${tallerSegment === s ? 'active' : ''}" onclick="tallerSegment='${s}';render();">${s}</button>`
+          ).join("")}
+        </div>
+        <div class="chips">
+          ${["Todas", "Interior", "Exterior"].map(f =>
+            `<button class="chip ${actFilter === f ? 'active' : ''}" onclick="actFilter='${f}';render();">${f}</button>`
+          ).join("")}
+        </div>
+        ${list.map(a => {
+          const c = getCupoInfo(a);
+          const firstPhoto = (a.fotos && a.fotos[0]) || { ico: "🎭", cap: a.categoria, bg: "linear-gradient(135deg, #252b48,#7c6cf9)" };
+          const m = getMonitorForTaller(a.baseId);
+          return `
+            <div class="card">
+              <div class="photo-tile" style="width:100%;height:84px; background:${firstPhoto.bg};margin-bottom:10px;cursor:pointer;" onclick="openTallerPage(${a.id})">
+                <div style="display: flex; justify-content:space-between; align-items:center;">
+                  <span class="p-ico">${firstPhoto.ico}</span>
+                  <span class="tag ${a.segmento === 'Menores' ? 'kids' : 'adults'}">${a.segmento}</span>
+                </div>
+                <span class="p-cap">${firstPhoto.cap} · Toca para abrir página completa</span>
+              </div>
+              <div class="card-top">
+                <div><h3>${a.titulo}</h3><div class="meta">${a.ref} · ${a.dias} · ${a.edad}</div></div>
+                <div class="price-pill">${a.precio} €</div>
+              </div>
+              <div class="meta" style="color:#c5beff;cursor:pointer;" onclick="openMonitorProfile('${m.id}')">${m.avatar} Con <strong>${m.nombre}</strong> (${m.rol}) · Ver perfil ›</div>
+              <div class="tags">
+                <span class="tag ref">${a.ref}</span>
+                <span class="tag">${a.categoria}</span>
+                <span class="tag">${a.dificultad}</span>
+                <span class="tag ${c.llena ? 'full' : 'accent'}">${c.llena ? 'COMPLETO' : c.libres + '/' + a.plazasTotal + ' libres'}</span>
+              </div>
+              ${renderCapBar(a)}
+              <div class="btn-row">
+                <button class="btn btn-ghost" onclick="openTallerPage(${a.id})">Abrir página completa</button>
+                ${a.segmento === "Menores" && !puedeEntrarTallerMenores()
+                  ? `<button class="btn btn-ghost" onclick="openLockTallerMenores('${a.titulo.replace(/'/g, "\\'")}')">DNI menor</button>`
+                  : (c.reservada
+                     ? `<button class="btn" disabled>Reservada</button>`
+                     : (c.llena
+                        ? `<button class="btn btn-ghost" ${c.enEspera ? 'disabled' : ''} onclick="entrarListaEspera(${a.id})">${c.enEspera ? 'En espera' : 'Lista espera'}</button>`
+                        : `<button class="btn" onclick="openPayment(${a.id})">Apuntarme</button>`))
+                }
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+  } else if (currentSection === "salud") {
+    if (!saludDocId) {
+      title.textContent = "Biblioteca de Salud y Legal";
+      sub.textContent = `${saludBiblioteca.length} guías · Lectura, señales, checklists y recursos`;
+      const q = saludSearch.trim().toLowerCase();
+      const items = saludBiblioteca.filter(d => {
+        const okArea = saludAreaFilter === "todas"
+          ? true
+          : (saludAreaFilter === "guardados"
+             ? guardadosSalud.includes(d.id)
+             : (saludAreaFilter === "neuro" ? d.subArea === "neuro" : d.area === saludAreaFilter));
+        const okQ = !q || d.titulo.toLowerCase().includes(q) || d.sub.toLowerCase().includes(q) || d.tags.some(t => t.toLowerCase().includes(q));
+        return okArea && okQ;
+      });
+      main.innerHTML = `
+        <input class="lib-search" placeholder="Buscar en la biblioteca (ansiedad, bullying, 016, sueño...)" value="${saludSearch}" oninput="saludSearch=this.value; render();" />
+        <div class="lib-tabs">
+          ${[
+            ["todas", "Todo (" + saludBiblioteca.length + ")"],
+            ["neuro", "Neurodivergencias"],
+            ["mental", "Mental"],
+            ["fisica", "Física"],
+            ["juridica", "Jurídica"],
+            ["guardados", "Guardados (" + guardadosSalud.length + ")"]
+          ].map(([k, lbl]) => `<button class="lib-tab ${saludAreaFilter===k ? 'active' : ''}" onclick="saludAreaFilter='${k}';render();">${lbl}</button>`).join("")}
+        </div>
+        ${(saludAreaFilter === "neuro" || saludAreaFilter === "todas") ? `
+          <div class="neuro-hub">
+            <div style="display: flex; justify-content:space-between; align-items:center;gap:8px;">
+              <strong style="font-size:0.9rem;color:#fff;">Menú de Neurodivergencias y perfiles</strong>
+              <span class="tag kids">Separado</span>
+            </div>
+            <div class="meta" style="margin:4px 0 0;color:#dce2f5;">
+              No es un bloque único: elige el perfil o combinación que necesites (AACC con o sin neurodivergencia, Alto CI, Asperger por niveles, paz/PAS, TDAH, TEA/dislexia).
+            </div>
+            <div class="neuro-grid">
+              ${saludBiblioteca.filter(x => x.subArea === "neuro").map(n => `
+                <div class="neuro-tile" onclick="openSaludDoc('${n.id}')">
+                  <div>
+                    <h4>${n.ico} ${n.titulo}</h4>
+                    <p>${n.sub}</p>
+                  </div>
+                  <span style="color:var(--accent); font-weight:700;">›</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+        ${items.length === 0 ? `<div class="card"><div class="meta" style="margin:0;">No hay fichas que coincidan con el filtro actual.</div></div>` : ""}
+        ${items.map(d => {
+          const saved = guardadosSalud.includes(d.id);
+          return `
+            <div class="lib-card" onclick="openSaludDoc('${d.id}')">
+              <div class="card-top">
+                <div style="display: flex; gap:10px;align-items:flex-start;">
+                  <span style="font-size:1.45rem;">${d.ico}</span>
+                  <div>
+                    <h3 style="margin:0 0 3px;">${d.titulo}</h3>
+                    <div class="meta" style="margin:0;">${d.sub}</div>
+                  </div>
+                </div>
+                <button class="bookmark-btn ${saved ? 'saved' : ''}" onclick="toggleGuardarSalud('${d.id}', event)" title="Guardar">${saved ? '★' : '☆'}</button>
+              </div>
+              <div class="lib-meta">
+                <div class="tags" style="margin:0;">
+                  <span class="tag accent">${d.areaLabel}</span>
+                  ${d.tags.slice(0,2).map(t => `<span class="tag">${t}</span>`).join("")}
+                </div>
+                <span>${d.lectura}</span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+        ${saludAreaFilter === "juridica" ? `
+          <div class="section-label">Centros registrados (prueba local)</div>
+          ${reportesCentros.map(r => `<div class="card"><h3>${r.centro}</h3><div class="meta" style="margin:0;">${r.nota}</div></div>`).join("")}
+        ` : ""}
+        <div class="card">
+          <h3>Apoyo escrito 24h sin llamar</h3>
+          <div class="meta">Si necesitas desahogo inmediato o acompañar una lectura, abre el chat 24h.</div>
+          <button class="btn btn-urgent" onclick="openUrgentChat()">Abrir chat sin llamar</button>
+        </div>
+      `;
+    } else {
+      const d = saludBiblioteca.find(x => x.id === saludDocId);
+      const saved = guardadosSalud.includes(d.id);
+      title.textContent = d.titulo;
+      sub.textContent = `${d.areaLabel} · Lectura ${d.lectura}`;
+      main.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;gap:8px;margin-bottom:10px;">
+          <button class="breadcrumb" style="margin:0;" onclick="stopBreath(); saludDocId=null; render();">← Biblioteca</button>
+          <button class="bookmark-btn ${saved ? 'saved' : ''}" onclick="toggleGuardarSalud('${d.id}')">${saved ? '★ Guardado' : '☆ Guardar'}</button>
+        </div>
+        <div class="card">
+          <div class="tags">
+            <span class="tag accent">${d.areaLabel}</span>
+            ${d.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+            <span class="tag">${d.lectura}</span>
+          </div>
+          <p class="meta" style="font-size:0.85rem;color:#e2e7fa;">${d.resumen}</p>
+          ${d.breath ? `
+            <div class="breath-box">
+              <div class="breath-phase" id="breathPhase">${breathPhase}</div>
+              <div class="breath-count" id="breathCount">${breathSec}s</div>
+              <div class="meta" style="margin:4px 0 0;">Ciclo 4-4-4 activo en pantalla</div>
+            </div>
+          ` : ""}
+          <div class="enc-toc">
+            ${(d.secciones || []).map((sec, idx) => `<span class="enc-pill">${idx + 1}. ${sec.titulo.replace(/^\d+\.\s*/, "").slice(0, 26)}${sec.titulo.length > 28 ? '...' : ''}</span>`).join("")}
+          </div>
+          ${(d.secciones || []).map(sec => `
+            <div class="enc-block">
+              <h4>${sec.titulo}</h4>
+              ${(sec.parrafos || []).map(p => `<p>${p}</p>`).join("")}
+              ${sec.lista ? `<ul>${sec.lista.map(li => `<li>${li}</li>`).join("")}</ul>` : ""}
+            </div>
+          `).join("")}
+          <div style="display: flex; flex-direction:column; gap:8px; margin-top:10px;">
+            ${d.botones.map(b =>
+              b.tipo === "tel"
+                ? `<a href="${b.val}" class="btn ${b.estilo}">${b.label}</a>`
+                : `<button class="btn ${b.estilo}" onclick="runActionButton('${b.tipo}', ${typeof b.val === 'string' ? `'${b.val}'` : b.val})">${b.label}</button>`
+            ).join("")}
+          </div>
+        </div>
+      `;
+    }
+  } else if (currentSection === "chat") {
+    title.textContent = "¿Hablamos?";
+    sub.textContent = activeChatRoom ? `Sala ${activeChatRoom} · Agente IA 24h activo` : "Salas con IA 24/7 y control DNI en menores";
+    if (!activeChatRoom) {
+      main.innerHTML = `
+        ${(esModeradora() || !esAdulto()) ? `
+          <div class="menu-row" onclick="activeChatRoom='menores'; render();">
+            <div class="menu-row-left">
+              <div class="menu-ico">🛡️</div>
+              <div>
+                <div class="menu-title">Sala Menores (menores de 18) · DNI obligatorio</div>
+                <div class="menu-sub">${esModeradora() ? 'Supervisión moderadora activa' : (puedeEntrarSalaMenores() ? 'DNI menor verificado' : 'Requiere verificar DNI como menor en Perfil')}</div>
+              </div>
+            </div>
+            <span>›</span>
+          </div>
+        ` : `
+          <div class="lock-banner">
+            <strong>Separación por edad activa:</strong> Como cuenta adulta (18+), no tienes acceso a salas ni talleres de menores.
+          </div>
+        `}
+        ${(esModeradora() || esAdulto()) ? [["18-25","✨"],["25-30","☕"],["30-40","🌿"]].map(r => `
+          <div class="menu-row" onclick="activeChatRoom='${r[0]}';render();">
+            <div class="menu-row-left">
+              <div class="menu-ico">${r[1]}</div>
+              <div><div class="menu-title">Sala ${r[0]} años</div><div class="menu-sub">Agente IA 24h activo · ${chatRooms[r[0]].length} mensajes</div></div>
+            </div>
+            <span>›</span>
+          </div>
+        `).join("") : ""}
+        <div class="section-label">Registro de acceso DNI / Moderación</div>
+        ${registroDniLogs.map(l => `<div class="card"><div class="meta" style="margin:0;"><strong>${l.fecha}</strong> · ${l.usuario} → ${l.sala}<br/>${l.accion}</div></div>`).join("")}
+      `;
+    } else {
+      if (activeChatRoom === "menores" && !puedeEntrarSalaMenores()) {
+        main.innerHTML = `
+          <button class="breadcrumb" onclick="activeChatRoom=null;render();">← Volver a salas</button>
+          <div class="lock-banner">
+            <h3>Acceso restringido a menores con DNI</h3>
+            <div class="meta">Los adultos no pueden entrar a nada de menores. Solo menores con DNI verificado pueden acceder a esta sala.</div>
+            ${!esAdulto() ? `<button class="btn btn-ghost" onclick="switchSection('perfil')">Ir a verificación DNI</button>` : ""}
+          </div>
+        `;
+        return;
+      }
+      const msgs = chatRooms[activeChatRoom];
+      main.innerHTML = `
+        <button class="breadcrumb" onclick="activeChatRoom=null; render();">← Volver a salas</button>
+        ${activeChatRoom === "menores" && usuarioActual.esModeradoraDuena ? `
+          <div class="card" style="border-color:rgba(247,183,49,0.45);">
+            <div class="meta" style="margin:0;color:#ffe08a;"><strong>Modo Moderadora / Dueña (33 años):</strong> Tu entrada queda registrada en el log de seguridad. Los adultos sin rol no pueden entrar.</div>
+          </div>
+        ` : ""}
+        <div class="card">
+          <div style="margin-bottom:8px;"><span class="ai-badge">Agente IA 24h respondiendo si no hay gente</span></div>
+          ${msgs.map(m => `
+            <div class="chat-bubble ${m.ai ? 'ai' : (m.me ? 'me' : '')}">
+              <div class="chat-author">${m.a}</div>
+              <div>${m.t}</div>
+            </div>
+          `).join("")}
+          <div style="display: flex;gap:8px;margin-top:10px;">
+            <input id="chatInput" placeholder="Escribe un mensaje..." style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+            <button class="btn" style="width:auto;padding:0 16px;" onclick="sendChat()">Enviar</button>
+          </div>
+        </div>
+      `;
+    }
+  } else if (currentSection === "perfil") {
+    title.textContent = "Mi Perfil y Equipo";
+    sub.textContent = "Crea tu perfil · Verificación DNI · Monitores";
+    main.innerHTML = `
+      <div class="card">
+        <div class="profile-hero">
+          <div class="profile-pic">${usuarioActual.avatar || "👤"}</div>
+          <div>
+            <h3 style="margin:0 0 2px;">${usuarioActual.nombre}</h3>
+            <div class="meta" style="margin:0;">@${usuarioActual.alias || "usuario"} · ${usuarioActual.edad} años · DNI: ${usuarioActual.dniVerificado ? usuarioActual.dniNumero : "Pendiente"}</div>
+          </div>
+        </div>
+        <div class="meta" style="color:#dce2f5;">${usuarioActual.bio || ""}</div>
+        <div class="tags"><span class="tag">${usuarioActual.intereses || "Sin intereses aún"}</span></div>
+      </div>
+      <div class="card">
+        <h3>Crear / editar perfil de usuario</h3>
+        <div class="field"><label>Nombre o alias visible</label><input id="profName" value="${usuarioActual.nombre}" placeholder="Ej. Lucía Pérez" /></div>
+        <div class="field"><label>Avatar (emoji)</label>
+          <select id="profAvatar">
+            ${["👩","👨","🧑","🎵","🎨","🎭","🥾","🎲","✨"].map(e => `<option value="${e}" ${usuarioActual.avatar===e ? 'selected' : ''}>${e}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Bio breve</label><textarea id="profBio" rows="2" placeholder="Cuéntanos un poco sobre ti...">${usuarioActual.bio || ""}</textarea></div>
+        <div class="field"><label>Intereses</label><input id="profInt" value="${usuarioActual.intereses || ""}" placeholder="Ej. K-pop, dibujo, senderismo" /></div>
+        <div class="field"><label>Simular DNI / NIE (para registro de verificación)</label><input id="dniInp" value="${usuarioActual.dniNumero}" placeholder="Ej. 12345678A" /></div>
+        <div class="field"><label>Simular edad de cuenta</label>
+          <select id="edadSel">
+            <option value="16" ${usuarioActual.edad===16 ? 'selected' : ''}>16 años (Menor · acceso a zona menores)</option>
+            <option value="18" ${usuarioActual.edad===18 ? 'selected' : ''}>18 años (Adulto 18+ · sin acceso a menores)</option>
+            <option value="24" ${usuarioActual.edad===24 ? 'selected' : ''}>24 años (Adulto 18+ · sin acceso a menores)</option>
+            <option value="33" ${usuarioActual.edad===33 ? 'selected' : ''}>33 años (Adulto 18+ · sin acceso a menores)</option>
+          </select>
+        </div>
+        <div class="field" style="display: flex; align-items:center;gap:8px;margin-top:6px;">
+          <input type="checkbox" id="modToggle" ${usuarioActual.esModeradoraDuena ? 'checked' : ''} style="width:auto;" />
+          <label for="modToggle" style="margin:0;color:var(--accent); font-weight:700;">Modo Moderadora / Dueña (ver y supervisar Menores y Adultos)</label>
+        </div>
+        <button class="btn" onclick="guardarVerificacionDni()">Guardar perfil y registrar verificación</button>
+      </div>
+      <div class="section-label">Equipo de monitores y profesores (${monitores.length})</div>
+      ${monitores.map(m => `
+        <div class="monitor-card" onclick="openMonitorProfile('${m.id}')">
+          <div class="monitor-avatar">${m.avatar}</div>
+          <div class="monitor-info">
+            <div class="monitor-name">${m.nombre}</div>
+            <div class="monitor-role">${m.rol}</div>
+            <div class="monitor-meta">${m.titulacion}</div>
+          </div>
+          <span style="color:var(--muted);">›</span>
+        </div>
+      `).join("")}
+      <div class="section-label">Perfiles creados en esta sesión</div>
+      ${perfilesCreados.map(p => `<div class="card"><div class="meta" style="margin:0;">${p.avatar} <strong>${p.nombre}</strong> (@${p.alias}) · ${p.edad} años · ${p.rol}<br/>Intereses: ${p.intereses}</div></div>`).join("")}
+      <div class="section-label">Registro de accesos (auditoría)</div>
+      ${registroDniLogs.map(l => `<div class="card"><div class="meta" style="margin:0;"><strong>${l.fecha}</strong> · ${l.usuario} · ${l.accion}</div></div>`).join("")}
+    `;
+  } else if (currentSection === "refugios") {
+    title.textContent = "Refugios";
+    sub.textContent = "Locales aliados y puntos seguros";
+    main.innerHTML = refugios.map(r => `<div class="card"><h3>🏡 ${r.nombre}</h3><div class="meta">${r.ciudad} · ${r.horario}<br/>${r.desc}</div></div>`).join("");
+  } else if (currentSection === "propuesta") {
+    title.textContent = "Propuesta";
+    sub.textContent = "Nueva actividad con referencia automática";
+    main.innerHTML = `
+      <div class="card">
+        <div class="field"><label>Tipo (genera referencia automática)</label>
+          <select id="propTipo">
+            <option value="TAL">Taller (TAL-)</option>
+            <option value="SAL">Salida (SAL-)</option>
+            <option value="ACT">Otra actividad (ACT-)</option>
+          </select>
+        </div>
+        <div class="field"><label>Nombre del taller o salida</label><input id="propTitle" placeholder="Ej. Club de cómic" /></div>
+        <div class="field"><label>Materiales / notas</label><textarea id="propDesc" rows="3"></textarea></div>
+        <button class="btn" onclick="sendProposal()">Añadir a Actividades (genera Menores y Adultos)</button>
+      </div>
+    `;
+  } else if (currentSection === "subir") {
+    title.textContent = "Subir";
+    sub.textContent = "Comparte fotos, vídeos o recuerdos";
+    main.innerHTML = `
+      <div class="card">
+        <div class="field"><label>Título</label><input id="upTitle" placeholder="Ej. Tarde de juegos" /></div>
+        <div class="field"><label>Texto</label><textarea id="upText" rows="3"></textarea></div>
+        <div class="field">
+          <label>Cámara o galería (foto / vídeo)</label>
+          <input id="upMediaInput" type="file" accept="image/*,video/*" capture="environment" onchange="previewUploadMedia(this)" />
+        </div>
+        <img id="upImgPreview" class="upload-preview" alt="Vista previa" />
+        <video id="upVidPreview" class="upload-preview" controls playsinline></video>
+        <div class="meta" id="upMediaStatus">Sin archivo adjunto (opcional).</div>
+        <button class="btn" onclick="publishPost()">Publicar en Novedades</button>
+      </div>
+    `;
+  } else if (currentSection === "directos") {
+    title.textContent = "Emitir en directo";
+    sub.textContent = "Cámara nativa, enlace externo y archivo por fecha y tema";
+    main.innerHTML = `
+      <div class="card">
+        <h3>Emitir en directo</h3>
+        <div class="field"><label>Actividad (referencia)</label>
+          <select id="liveAct">
+            ${actividades.map(a => `<option value="${a.ref}">${a.ref} — ${a.titulo}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field"><label>Título del directo</label><input id="liveTitulo" placeholder="Ej. Primer paso para salir" /></div>
+        <div class="field"><label>Tema</label><input id="liveTema" placeholder="Ej. Salud mental, Música, Ruta..." /></div>
+        <video id="liveVideo" class="live-preview" autoplay playsinline muted></video>
+        <div class="meta" id="liveCamStatus">Cámara en espera. Pulsa «Activar cámara».</div>
+        <div class="btn-row">
+          <button class="btn" onclick="iniciarCamaraLive()">Activar cámara</button>
+          <button class="btn btn-ghost" onclick="cambiarCamaraLive()">Cambiar cámara</button>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>Alternativa si el navegador bloquea el directo (cámara del sistema / archivo)</label>
+          <input id="liveFallbackInput" type="file" accept="image/*,video/*" capture="environment" onchange="handleLiveFallbackMedia(this)" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-urgent" id="btnToggleLive" onclick="toggleEmisionLive()">${liveEmitiendo ? 'Finalizar y guardar' : 'Emitir en directo'}</button>
+          <button class="btn btn-ghost" onclick="detenerCamaraLive()">Apagar cámara</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+        <div class="field"><label>Enlazar directo desde otra app</label><input id="liveExtUrl" type="url" placeholder="Pega el enlace aquí" /></div>
+        <button class="btn btn-accent" onclick="guardarEnlaceLive()">Guardar enlace en archivo</button>
+      </div>
+      <div class="section-label">Directos guardados (por fecha y tema)</div>
+      <div class="field"><input id="liveFilterTema" placeholder="Filtrar por fecha, tema o referencia..." oninput="renderDirectosGuardados()" /></div>
+      <div id="liveArchiveList"></div>
+    `;
+    renderDirectosGuardados();
+  } else if (currentSection === "streaming") {
+    title.textContent = "Streaming";
+    sub.textContent = "Videopodcasts y directos guardados";
+    main.innerHTML = directosGuardados.map(v => `
+      <div class="menu-row" onclick="openInfoModal('${v.titulo.replace(/'/g, "\\'")}','${v.fecha} · ${v.tema} · ${v.ref}','${v.enlace ? 'Enlace externo: ' + v.enlace : 'Disponible en archivo (' + v.origen + ').'}')">
+        <div class="menu-row-left">
+          <div class="menu-ico">🎬</div>
+          <div><div class="menu-title">${v.titulo}</div><div class="menu-sub">${v.fecha} · ${v.tema} · ${v.ref}</div></div>
+        </div>
+        <span>›</span>
+      </div>
+    `).join("");
+  } else if (currentSection === "buscar") {
+    title.textContent = "Buscar";
+    sub.textContent = "Talleres por nombre, referencia o segmento";
+    const q = searchQuery.toLowerCase();
+    const matches = actividades.filter(a => a.titulo.toLowerCase().includes(q) || a.segmento.toLowerCase().includes(q) || a.ref.toLowerCase().includes(q));
+    main.innerHTML = `
+      <div class="field"><input placeholder="Buscar taller, TAL-/SAL-/ACT- o Menores / Adultos..." value="${searchQuery}" oninput="searchQuery=this.value;render();" /></div>
+      ${matches.map(a => `
+        <div class="menu-row" onclick="openTallerPage(${a.id})">
+          <div class="menu-row-left">
+            <div class="menu-ico">🎭</div>
+            <div><div class="menu-title">${a.titulo}</div><div class="menu-sub">${a.ref} · ${a.segmento} · ${a.precio} €</div></div>
+          </div>
+          <span>›</span>
+        </div>
+      `).join("")}
+    `;
+  }
+}
+
+function renderDirectosGuardados() {
+  const cont = document.getElementById("liveArchiveList");
+  if (!cont) return;
+  const f = (document.getElementById("liveFilterTema")?.value || "").trim().toLowerCase();
+  const list = directosGuardados.filter(d =>
+    !f || d.tema.toLowerCase().includes(f) || d.fecha.includes(f) || d.ref.toLowerCase().includes(f) || d.titulo.toLowerCase().includes(f)
+  );
+  if (!list.length) {
+    cont.innerHTML = `<div class="card"><div class="meta" style="margin:0;">No hay directos guardados con ese filtro.</div></div>`;
+    return;
+  }
+  cont.innerHTML = list.map(d => `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <h3 style="margin:0 0 2px;">${d.titulo}</h3>
+          <div class="meta" style="margin:0;">${d.fecha} · Tema: ${d.tema} · ${d.origen}</div>
+        </div>
+        <span class="tag ref">${d.ref}</span>
+      </div>
+      ${d.enlace ? `<div style="margin-top:8px;"><a href="${d.enlace}" target="_blank" rel="noopener" class="btn btn-ghost">Abrir enlace</a></div>` : ""}
+    </div>
+  `).join("");
+}
+
+let pendingUploadMedia = { dataUrl: "", isVideo: false, name: "" };
+
+function previewUploadMedia(input) {
+  const file = input && input.files && input.files[0];
+  const img = document.getElementById("upImgPreview");
+  const vid = document.getElementById("upVidPreview");
+  const status = document.getElementById("upMediaStatus");
+  if (!file) {
+    pendingUploadMedia = { dataUrl: "", isVideo: false, name: "" };
+    if (img) { img.classList.remove("active"); img.src = ""; }
+    if (vid) { vid.classList.remove("active"); vid.src = ""; }
+    if (status) status.textContent = "Sin archivo adjunto (opcional).";
+    return;
+  }
+  const isVideo = file.type.startsWith("video/");
+  const url = URL.createObjectURL(file);
+  pendingUploadMedia = { dataUrl: url, isVideo, name: file.name };
+  if (isVideo) {
+    if (img) { img.classList.remove("active"); img.src = ""; }
+    if (vid) { vid.src = url; vid.classList.add("active"); }
+  } else {
+    if (vid) { vid.classList.remove("active"); vid.src = ""; }
+    if (img) { img.src = url; img.classList.add("active"); }
+  }
+  if (status) status.textContent = `Listo: ${file.name}`;
+}
+
+function handleLiveFallbackMedia(input) {
+  const file = input && input.files && input.files[0];
+  const status = document.getElementById("liveCamStatus");
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const v = document.getElementById("liveVideo");
+  if (v && file.type.startsWith("video/")) {
+    v.srcObject = null;
+    v.src = url;
+    v.muted = false;
+    v.play().catch(() => {});
+  }
+  if (status) status.textContent = `Captura externa cargada: ${file.name}`;
+}
+
+async function iniciarCamaraLive() {
+  detenerCamaraLive(true);
+  const status = document.getElementById("liveCamStatus");
+  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    if (status) status.textContent = "Contexto no seguro: abre la app en HTTPS o usa la alternativa de cámara del sistema.";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (status) status.textContent = "getUserMedia no disponible aquí (revisa permisos de iframe/WebView o usa la alternativa).";
+    return;
+  }
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFacingMode }, audio: true });
+    const v = document.getElementById("liveVideo");
+    if (v) { v.src = ""; v.srcObject = liveStream; }
+    if (status) status.textContent = `Cámara activa (${liveFacingMode === "environment" ? "trasera" : "frontal"}).`;
+  } catch (e) {
+    const errName = (e && e.name) ? e.name : "Error";
+    const msgs = {
+      NotAllowedError: "Permiso de cámara denegado. Actívalo en el navegador o en el iframe (allow='camera').",
+      NotFoundError: "No se detectó ninguna cámara en este dispositivo.",
+      NotReadableError: "La cámara está ocupada por otra app o pestaña.",
+      OverconstrainedError: "La cámara seleccionada no es compatible; prueba a cambiar de cámara."
+    };
+    if (status) status.textContent = `${msgs[errName] || "No se pudo abrir la cámara"} (${errName}).`;
+  }
+}
+
+function cambiarCamaraLive() {
+  liveFacingMode = liveFacingMode === "environment" ? "user" : "environment";
+  if (liveStream) iniciarCamaraLive();
+  else {
+    const status = document.getElementById("liveCamStatus");
+    if (status) status.textContent = `Próxima cámara seleccionada: ${liveFacingMode === "environment" ? "trasera" : "frontal"}.`;
+  }
+}
+
+function detenerCamaraLive(silent) {
+  if (liveStream) {
+    liveStream.getTracks().forEach(t => t.stop());
+    liveStream = null;
+  }
+  const v = document.getElementById("liveVideo");
+  if (v) v.srcObject = null;
+  if (!silent) {
+    const status = document.getElementById("liveCamStatus");
+    if (status) status.textContent = "Cámara apagada.";
+  }
+}
+
+function toggleEmisionLive() {
+  const btn = document.getElementById("btnToggleLive");
+  if (!liveEmitiendo) {
+    liveEmitiendo = true;
+    if (btn) btn.textContent = "Finalizar y guardar";
+  } else {
+    liveEmitiendo = false;
+    if (btn) btn.textContent = "Emitir en directo";
+    const ref = document.getElementById("liveAct")?.value || generarReferencia("ACT");
+    const titulo = (document.getElementById("liveTitulo")?.value || "").trim() || "Directo en vivo";
+    const tema = (document.getElementById("liveTema")?.value || "").trim() || "General";
+    const fecha = new Date().toISOString().slice(0, 10);
+    directosGuardados.unshift({ fecha, tema, ref, titulo, origen: "Cámara nativa", enlace: "" });
+    renderDirectosGuardados();
+    openInfoModal("Directo guardado", `${fecha} · ${tema}`, `Se ha archivado «${titulo}» (${ref}) correctamente.`);
+  }
+}
+
+function guardarEnlaceLive() {
+  const url = (document.getElementById("liveExtUrl")?.value || "").trim();
+  if (!url) { openInfoModal("Falta el enlace", "Directo externo", "Pega una URL válida antes de guardar."); return; }
+  const ref = document.getElementById("liveAct")?.value || generarReferencia("ACT");
+  const titulo = (document.getElementById("liveTitulo")?.value || "").trim() || "Directo enlazado";
+  const tema = (document.getElementById("liveTema")?.value || "").trim() || "General";
+  const fecha = new Date().toISOString().slice(0, 10);
+  directosGuardados.unshift({ fecha, tema, ref, titulo, origen: "Enlace externo", enlace: url });
+  document.getElementById("liveExtUrl").value = "";
+  renderDirectosGuardados();
+  openInfoModal("Enlace guardado", `${fecha} · ${tema}`, `«${titulo}» (${ref}) ya aparece en el archivo.`);
+}
+
+function guardarVerificacionDni() {
+  const dni = document.getElementById("dniInp").value.trim() || "VERIF-LOCAL";
+  const edad = Number(document.getElementById("edadSel").value);
+  const nom = (document.getElementById("profName")?.value || "").trim();
+  const av = document.getElementById("profAvatar")?.value || "👤";
+  const bio = (document.getElementById("profBio")?.value || "").trim();
+  const ints = (document.getElementById("profInt")?.value || "").trim();
+  usuarioActual.dniNumero = dni;
+  usuarioActual.dniVerificado = true;
+  usuarioActual.edad = edad;
+  usuarioActual.avatar = av;
+  usuarioActual.bio = bio;
+  usuarioActual.intereses = ints;
+  usuarioActual.esModeradoraDuena = Boolean(document.getElementById("modToggle")?.checked);
+  usuarioActual.nombre = nom || (edad < 18 ? `Menor (${edad} años)` : `Adulta/o (${edad} años)`);
+  usuarioActual.alias = usuarioActual.nombre.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "usuario";
+  perfilesCreados.unshift({
+    nombre: usuarioActual.nombre,
+    alias: usuarioActual.alias,
+    avatar: av,
+    edad,
+    rol: edad < 18 ? "Menor (<18)" : "Adulto (18+)",
+    intereses: ints || "Comunidad"
+  });
+  registroDniLogs.unshift({
+    fecha: "Ahora mismo",
+    usuario: usuarioActual.nombre,
+    sala: "Perfil / Control DNI",
+    accion: `Perfil guardado y DNI ${dni} registrado (prototipo local)`
+  });
+  render();
+}
+
+function addTallerComment(id) {
+  const a = actividades.find(x => x.id === id);
+  const cap = document.getElementById("photoCap").value.trim();
+  const txt = document.getElementById("commTxt").value.trim();
+  if (cap) a.fotos.push({ ico: "📷", cap, bg: "linear-gradient(135deg, #2b3a67,#7c6cf9)" });
+  if (txt) a.comentarios.push({ autor: usuarioActual.nombre, texto: txt });
+  render();
+}
+
+function sendChat() {
+  const inp = document.getElementById("chatInput");
+  const val = inp.value.trim();
+  if (!val || !activeChatRoom) return;
+  chatRooms[activeChatRoom].push({ a: usuarioActual.nombre, t: val, me: true });
+  chatRooms[activeChatRoom].push({ a: "Agente IA 24h", t: aiReplyFor(val, false), ai: true });
+  render();
+}
+
+function toggleLike(postId) {
+  const p = feedPosts.find(x => x.id === postId);
+  p.liked = !p.liked; p.likes += p.liked ? 1 : -1; render();
+}
+
+function openUrgent() { document.getElementById("urgentModal").classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function openInfoModal(title, sub, desc) {
+  document.getElementById("detailContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <h2 style="margin:0 0 4px;">${title}</h2><div class="meta">${sub}</div>
+    <div class="summary-box">${desc}</div>
+    <button class="btn" onclick="closeModal('detailModal')">Entendido</button>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function openReportForm() {
+  document.getElementById("detailContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <h2 style="margin:0 0 6px;">Registrar aviso de centro</h2>
+    <div class="field"><label>Centro educativo</label><input id="repCentro" placeholder="Ej. IES / Colegio..." /></div>
+    <div class="field"><label>Detalle (incl. si se camufló el caso)</label><textarea id="repNota" rows="3"></textarea></div>
+    <button class="btn" onclick="saveReport()">Guardar aviso</button>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function saveReport() {
+  const c = document.getElementById("repCentro").value.trim() || "Centro sin especificar";
+  const n = document.getElementById("repNota").value.trim() || "Aviso registrado.";
+  reportesCentros.unshift({ centro: c, nota: n });
+  closeModal("detailModal");
+  openSaludMenu("juridica");
+}
+
+function openPayment(id) {
+  const a = actividades.find(x => x.id === id);
+  if (!a) return;
+  if (a.segmento === "Menores" && !puedeEntrarTallerMenores()) {
+    openLockTallerMenores(a.titulo);
+    return;
+  }
+  if (misReservas.includes(id)) {
+    openInfoModal("Ya reservada", a.titulo, "Ya tienes una plaza reservada en este taller.");
+    return;
+  }
+  if (a.plazasLibres <= 0) {
+    entrarListaEspera(id);
+    return;
+  }
+  const defaultNombre = usuarioActual.nombre.replace(/\s*\(.*?\)\s*/g, "").trim();
+  const defaultDni = usuarioActual.dniNumero || "";
+  document.getElementById("payContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal('payModal')">×</button>
+    <h2 style="margin:0 0 4px;">Reservar plaza</h2>
+    <div class="meta">${a.ref} · ${a.titulo} · ${a.dias}</div>
+    <div class="summary-box">
+      <div class="row"><span>Referencia</span><strong style="font-family:monospace;">${a.ref}</strong></div>
+      <div class="row"><span>Importe</span><strong>${a.precio.toFixed(2)} €</strong></div>
+    </div>
+    <div class="field">
+      <label>Método de pago</label>
+      <select id="payMethod" onchange="updatePayConcept('${a.ref}')">
+        <option value="Bizum">Bizum (${BIZUM_PHONE})</option>
+        <option value="PayPal">PayPal directo</option>
+      </select>
+    </div>
+    <div class="field"><label>Nombre y apellidos (obligatorio)</label><input id="payNombre" value="${defaultNombre}" oninput="updatePayConcept('${a.ref}')" placeholder="Nombre y apellidos" /></div>
+    <div class="field"><label>DNI / NIE (obligatorio)</label><input id="payDni" value="${defaultDni}" oninput="updatePayConcept('${a.ref}')" placeholder="Ej. 12345678A" /></div>
+    <div class="meta" id="payInstructions">Envía el <strong>Bizum al ${BIZUM_PHONE}</strong> con este concepto exacto:</div>
+    <div class="concept-box" id="payConceptBox"></div>
+    <div class="btn-row" style="margin-bottom:8px;">
+      <button class="btn btn-ghost" onclick="copiarPayConcept()">Copiar concepto</button>
+    </div>
+    <button class="btn" onclick="confirmPayment(${a.id})">Confirmar reserva (${a.precio.toFixed(2)} €)</button>
+  `;
+  updatePayConcept(a.ref);
+  document.getElementById("payModal").classList.add("open");
+}
+
+function updatePayConcept(ref) {
+  const metodo = document.getElementById("payMethod")?.value || "Bizum";
+  const nombre = (document.getElementById("payNombre")?.value || "").trim() || "NOMBRE Y APELLIDOS";
+  const dni = (document.getElementById("payDni")?.value || "").trim().toUpperCase() || "DNI/NIE";
+  const concept = `${ref} ${nombre} ${dni}`;
+  const box = document.getElementById("payConceptBox");
+  const info = document.getElementById("payInstructions");
+  if (box) box.textContent = concept;
+  if (info) {
+    info.innerHTML = metodo === "Bizum"
+      ? `Envía el <strong>Bizum al ${BIZUM_PHONE}</strong> con este concepto exacto:`
+      : `En <strong>PayPal directo</strong> incluye exactamente este concepto/nota:`;
+  }
+}
+
+function copiarPayConcept() {
+  const txt = document.getElementById("payConceptBox")?.textContent || "";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => openInfoModal("Concepto copiado", "Listo para pegar", `<span style="font-family:monospace;">${txt}</span>`));
+  }
+}
+
+function confirmPayment(id) {
+  const a = actividades.find(x => x.id === id);
+  if (!a) return;
+  if (misReservas.includes(id)) return;
+  if (a.plazasLibres <= 0) {
+    closeModal("payModal");
+    entrarListaEspera(id);
+    return;
+  }
+  const concept = document.getElementById("payConceptBox")?.textContent || a.ref;
+  a.plazasLibres -= 1;
+  misReservas.push(id);
+  listaEspera = listaEspera.filter(x => x !== id);
+  const restantes = a.plazasLibres;
+  document.getElementById("payContent").innerHTML = `
+    <div class="success">
+      <div class="check">✓</div>
+      <h2>¡Plaza reservada!</h2>
+      <p class="meta">Concepto registrado:<br/><strong style="font-family:monospace;">${concept}</strong><br/><br/>Quedan <strong>${restantes}</strong> de ${a.plazasTotal} plazas libres en ${a.titulo}.</p>
+      <button class="btn" onclick="closeModal('payModal'); render();">Listo</button>
+    </div>
+  `;
+}
+
+function publishPost() {
+  const t = document.getElementById("upTitle").value.trim() || "Nueva quedada";
+  const txt = document.getElementById("upText").value.trim() || "¡Qué buena experiencia!";
+  const mediaTag = pendingUploadMedia.name
+    ? (pendingUploadMedia.isVideo ? `Vídeo · ${pendingUploadMedia.name}` : `Foto · ${pendingUploadMedia.name}`)
+    : "Nuevo";
+  const mediaEmoji = pendingUploadMedia.name ? (pendingUploadMedia.isVideo ? "🎥" : "🖼️") : "📸";
+  feedPosts.unshift({
+    id: Date.now(),
+    autor: usuarioActual.nombre,
+    sub: "Ahora mismo",
+    avatar: usuarioActual.avatar || "✨",
+    emoji: mediaEmoji,
+    grad: "linear-gradient(135deg, #3c3b6e,#7c6cf9)",
+    tag: mediaTag,
+    titulo: t,
+    texto: txt,
+    likes: 1,
+    liked: true,
+    actividadId: 11
+  });
+  pendingUploadMedia = { dataUrl: "", isVideo: false, name: "" };
+  switchSection("novedades");
+}
+
+function sendProposal() {
+  const t = document.getElementById("propTitle").value.trim();
+  const tipo = document.getElementById("propTipo")?.value || "TAL";
+  if (t) {
+    const base = Date.now();
+    const desc = document.getElementById("propDesc").value.trim() || "Pendiente de definir.";
+    ["Menores", "Adultos"].forEach((seg, idx) => {
+      actividades.push({
+        id: base + idx + 1,
+        ref: generarReferencia(tipo),
+        baseId: base,
+        titulo: t + " (" + seg + ")",
+        tituloBase: t,
+        segmento: seg,
+        categoria: tipo === "SAL" ? "Exterior" : "Interior",
+        edad: seg === "Menores" ? "12 a 17 años" : "18+",
+        dias: "Por confirmar",
+        dificultad: "Propuesta",
+        plazasTotal: 20,
+        plazasLibres: 20,
+        precio: 10,
+        organizacion: "Propuesta comunitaria (grupos separados)",
+        descripcion: desc,
+        materiales: ["Por presupuestar"],
+        fotos: [{ ico: "💡", cap: "Propuesta " + seg, bg: "linear-gradient(135deg,#252b48,#7c6cf9)" }],
+        comentarios: []
+      });
+    });
+  }
+  switchSection("actividades");
+}
+
+buildArcMenu();
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
